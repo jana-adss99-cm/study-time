@@ -688,3 +688,8 @@ body.dark-mode .sync-pill { background: rgba(28, 28, 36, 0.92); }
 @media (prefers-reduced-motion: reduce) {
     .sync-pill[data-state="syncing"] .sync-dot { animation: none; }
 }
+
+/* "sync now" sits next to Backup / Restore */
+.dash-action.dash-sync { background: var(--lavender-dark); }
+.dash-action.dash-sync:hover { background: var(--baby-blue-dark); }
+.dash-action.dash-sync[disabled] { opacity: 0.5; pointer-events: none; }

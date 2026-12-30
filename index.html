@@ -15,19 +15,19 @@
         } catch (e) {}
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261230e">
     <!-- Firebase (compat build: plain scripts, no build step needed on GitHub Pages) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=20261230e" defer></script>
 </head>
 <body>
 
     <div id="toast" class="toast"></div>
 
     <!-- cloud sync indicator: synced / syncing / offline / setup needed -->
-    <div id="sync-pill" class="sync-pill" data-state="boot" aria-live="polite">
+    <div id="sync-pill" class="sync-pill" data-state="boot" aria-live="polite" hidden>
         <span class="sync-dot"></span>
         <span class="sync-label" id="sync-label" data-i18n="sync.boot">Sync</span>
     </div>
@@ -246,6 +246,7 @@
                 <button onclick="exportData()" class="dash-action dash-backup">📥 <span data-i18n="stats.backup">Backup</span></button>
                 <label for="import-file" class="dash-action dash-restore">📤 <span data-i18n="stats.restore">Restore</span></label>
                 <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+                <button onclick="syncNow(this)" class="dash-action dash-sync">🔄 <span data-i18n="sync.now">Sync now</span></button>
             </div>
         </section>
 

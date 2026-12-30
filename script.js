@@ -19,6 +19,8 @@ const I18N = {
         'nav.darkMode': 'Dark Mode', 'nav.lightMode': 'Light Mode', 'nav.langTitle': 'Switch language',
         'sync.synced': 'Synced', 'sync.syncing': 'Syncing…', 'sync.offline': 'Offline',
         'sync.error': 'Setup needed', 'sync.boot': 'Sync',
+        'sync.now': 'Sync now', 'sync.nowDone': 'Synced ✅', 'sync.nowFail': 'Sync failed — try again',
+        'sync.nowOffline': 'No connection — will sync when it is back', 'sync.nowSetup': 'Firebase setup is incomplete',
         'device.title': 'Welcome to Workspace 🚀',
         'device.sub': 'How are you using this app today?',
         'device.mouse': 'Mouse (PC)', 'device.touch': 'Touch (Mobile/Tablet)',
@@ -138,6 +140,8 @@ const I18N = {
         'nav.darkMode': 'الوضع الليلي', 'nav.lightMode': 'الوضع النهاري', 'nav.langTitle': 'تغيير اللغة',
         'sync.synced': 'متزامن', 'sync.syncing': 'بيزامن…', 'sync.offline': 'أوفلاين',
         'sync.error': 'محتاج إعداد', 'sync.boot': 'مزامنة',
+        'sync.now': 'مزامنة الآن', 'sync.nowDone': 'اتزامن ✅', 'sync.nowFail': 'المزامنة فشلت — حاولي تاني',
+        'sync.nowOffline': 'مفيش نت — هنزامن أول ما يرجع', 'sync.nowSetup': 'إعداد Firebase لسه ناقص',
         'device.title': 'أهلاً بيكي في مساحتك 🚀',
         'device.sub': 'بتستخدمي التطبيق إزاي النهارده؟',
         'device.mouse': 'ماوس (كمبيوتر)', 'device.touch': 'لمس (موبايل/تابلت)',
@@ -536,8 +540,44 @@ function editTask(id) {
     switchTab('view1');
 }
 
+let __taskStampCache = null;
+let __taskIdSet = null;
+function taskSig(t) { const c = Object.assign({}, t); delete c.updatedAt; return JSON.stringify(c); }
+function stampTaskUpdates() {
+    const now = Date.now();
+    const ids = {};
+    (tasks || []).forEach(t => { if (t && t.id != null) ids[String(t.id)] = true; });
+    if (!__taskStampCache) {
+        __taskStampCache = {};
+        __taskIdSet = ids;
+        (tasks || []).forEach(t => { if (t && t.id != null) __taskStampCache[t.id] = taskSig(t); });
+        return;
+    }
+    (tasks || []).forEach(t => {
+        if (!t || t.id == null) return;
+        const sig = taskSig(t);
+        if (__taskStampCache[t.id] !== sig) { t.updatedAt = now; __taskStampCache[t.id] = sig; }
+    });
+    if (__taskIdSet && window.StudySync) {
+        Object.keys(__taskIdSet).forEach(id => { if (!ids[id]) { window.StudySync.noteDelete('tasks', id); delete __taskStampCache[id]; } });
+        Object.keys(ids).forEach(id => { if (!__taskIdSet[id]) window.StudySync.clearDelete('tasks', id); });
+    }
+    __taskIdSet = ids;
+}
+
+/* after the cloud rewrites the list, everything in it is by definition in sync */
+function reseedTaskStamps() {
+    __taskStampCache = {};
+    __taskIdSet = {};
+    (tasks || []).forEach(t => {
+        if (!t || t.id == null) return;
+        __taskStampCache[t.id] = taskSig(t);
+        __taskIdSet[String(t.id)] = true;
+    });
+}
+
 function saveTasksToStorage() {
-    try { localStorage.setItem('studyTasks', JSON.stringify(tasks)); } catch (e) {}
+    try { stampTaskUpdates(); localStorage.setItem('studyTasks', JSON.stringify(tasks)); } catch (e) {}
     syncDirty('tasks');
 }
 function deleteTask(id) {
@@ -1269,7 +1309,7 @@ function deleteBoard(id) {
     savedBoards = savedBoards.filter(b => b.id != id);
     localStorage.setItem('savedBoards', JSON.stringify(savedBoards));
     renderGallery();
-    syncDirty('gallery');
+    if (window.StudySync) window.StudySync.noteDelete('gallery', id);
 }
 
 function loadBoardFromGallery(id) {
@@ -1336,7 +1376,33 @@ function addStickyNote() {
     savedStickies.push({ id: 'sticky-' + Date.now(), text: t('board.notePlaceholder'), top: '40px', left: '40px', color: randomColor }); 
     saveStickiesToStorage(); renderStickies(); 
 }
+let __stickyStampCache = {};
+let __stickyIdSet = null;
+function reseedStickyStamps() {
+    __stickyStampCache = {};
+    __stickyIdSet = {};
+    (savedStickies || []).forEach(n => {
+        if (!n || n.id == null) return;
+        const c = Object.assign({}, n); delete c.updatedAt;
+        __stickyStampCache[n.id] = JSON.stringify(c);
+        __stickyIdSet[String(n.id)] = true;
+    });
+}
 function saveStickiesToStorage() {
+    const now = Date.now();
+    const ids = {};
+    (savedStickies || []).forEach(n => { if (n && n.id != null) ids[String(n.id)] = true; });
+    (savedStickies || []).forEach(n => {
+        if (!n || n.id == null) return;
+        const c = Object.assign({}, n); delete c.updatedAt;
+        const sig = JSON.stringify(c);
+        if (__stickyStampCache[n.id] !== sig) { n.updatedAt = now; __stickyStampCache[n.id] = sig; }
+    });
+    if (__stickyIdSet && window.StudySync) {
+        Object.keys(__stickyIdSet).forEach(id => { if (!ids[id]) window.StudySync.noteDelete('stickies', id); });
+        Object.keys(ids).forEach(id => { if (!__stickyIdSet[id]) window.StudySync.clearDelete('stickies', id); });
+    }
+    __stickyIdSet = ids;
     try { localStorage.setItem('studyStickies_' + currentBoardIndex, JSON.stringify(savedStickies)); } catch (e) {}
     syncDirty('stickies');
 }
@@ -1586,6 +1652,7 @@ function deleteLibraryImage(id) {
     savedImages = savedImages.filter(im => im.id !== id);
     persistImages();
     renderImageLibrary();
+    if (window.StudySync) window.StudySync.noteDelete('images', id);
 }
 
 function renderImageLibrary() {
@@ -2388,18 +2455,22 @@ function saveManualEntry() {
 
 /* kept for the older callers */
 function saveManualTime() { saveManualEntry(); }
-
 /* ============================================================
    Cloud sync (Firebase Firestore) — mobile ⇄ laptop
    ------------------------------------------------------------
-   Local-first: localStorage stays the truth the app runs on.
-   Firestore mirrors it and pushes other devices' changes back.
-   Documents (each one small enough to stay under the 1 MB limit):
-     sync/main            { tasks, stats, stickies }  — each {v, ts}
-     canvas/<1|2|3>       { v: dataUrl, ts }
-     gallery/<boardId>    { v: board, ts }
-     images/<imageId>     { v: image, ts }
+   Local-first: localStorage is what the app runs on.
+   Firestore mirrors it, one item at a time:
+     sync/main      tasks{ <id>: {v,u} }  stickies{ <board>: { <id>: {v,u} } }
+                    stats{v,u}  prefs{v,u}  order[id...]
+     canvas/<1-3>   { v: dataUrl, ts }
+     gallery/<id>   { v: board, ts }
+     images/<id>    { v: image, ts }
+   Every write merges a single field path, so two devices editing
+   different things can never overwrite each other, and a device that
+   comes back after a while pulls before it pushes.
    ============================================================ */
+const APP_VERSION = '2026-12-30e';   // bump together with the ?v= in index.html
+
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBAVrbIyWA_omS79DNWjEpHwrj3ktTsPLg",
     authDomain: "study-time-bcd4d.firebaseapp.com",
@@ -2415,36 +2486,89 @@ function syncDirty(kind, key) { if (window.StudySync) window.StudySync.dirty(kin
 window.StudySync = (function () {
     const MAIN_COL = 'sync', MAIN_DOC = 'main', BACKUP_DOC = 'backup_local';
     const CANVAS_COL = 'canvas', GALLERY_COL = 'gallery', IMAGES_COL = 'images';
-    const LOCAL_TS_KEY = 'studySyncTs';
+    const SENT_KEY = 'studySyncSent';      // what this device has already written to the cloud
+    const DEL_KEY = 'studySyncDel';        // things deleted here that the cloud has not heard about yet
     const FORCE_KEY = 'studySyncForcePush';
-    const MAX_IMG_CHARS = 700000;   // ~700 KB of base64 in a single-field document
-    const BOARD_RAW_CHARS = 620000; // a board carries two images, so it gets two budgets
+    const MAX_IMG_CHARS = 700000;
+    const BOARD_RAW_CHARS = 620000;
     const BOARD_THUMB_CHARS = 150000;
 
     let db = null, uid = null;
     let started = false, firstSyncDone = false;
     let mode = 'boot';
-    let localTs = readJSON(LOCAL_TS_KEY, {});
-    let pushedTs = {};      // key -> ts we wrote (used to ignore our own echo)
-    let appliedTs = {};     // key -> ts we applied from the cloud
+    let applyingRemote = false;
     let dirtySet = {};
-    let flushTimer = null, maxTimer = null, flushing = false, flushAgain = false;
-    let pendingRemote = {}; // key -> {value, ts} held back while a local timer runs
+    let flushTimer = null, maxTimer = null, retryTimer = null;
+    let flushing = false, flushAgain = false;
+    let pendingRemote = {};                 // tasks held back while a local timer runs
     let knownGallery = {}, knownImages = {};
     let deletingGallery = {}, deletingImages = {};
     let listenersOn = false;
-    let applyingRemote = false;
+    let lastPrefsU = 0;
 
-    /* ---------- tiny storage helpers ---------- */
+    /* ---------- storage helpers ---------- */
     function readJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
     function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
     function nowTs() { return Date.now(); }
 
+    /* stable stringify: same content always hashes the same, whatever the key order */
+    function hashOf(v) {
+        try {
+            return JSON.stringify(v, function (k, val) {
+                if (val && typeof val === 'object' && !Array.isArray(val)) {
+                    const out = {};
+                    Object.keys(val).sort().forEach(function (kk) { out[kk] = val[kk]; });
+                    return out;
+                }
+                return val;
+            });
+        } catch (e) { return ''; }
+    }
+
+    function loadSent() {
+        const s = readJSON(SENT_KEY, null) || {};
+        return {
+            tasks: s.tasks || {},
+            stickies: { '1': (s.stickies && s.stickies['1']) || {}, '2': (s.stickies && s.stickies['2']) || {}, '3': (s.stickies && s.stickies['3']) || {} },
+            stats: s.stats || '',
+            prefs: s.prefs || '',
+            order: s.order || '',
+            canvas: s.canvas || {},
+            gallery: s.gallery || {},
+            images: s.images || {},
+            legacy: s.legacy === true
+        };
+    }
+    let SENT_MEM = null, DEL_MEM = null;
+    let CLOUD_U = { tasks: {}, stickies: {} };   // the edit time the cloud already holds per item
+    let CLOUD_STATE = { hasItems: false, hasLegacy: false };  // old whole-list field vs item map
+    let legacyCleanupNeeded = false;
+    const JUST_PUSHED = {};                       // ids this device wrote a moment ago
+    function getSent() { if (!SENT_MEM) SENT_MEM = loadSent(); return SENT_MEM; }
+    function saveSent(s) { if (s) SENT_MEM = s; if (!SENT_MEM) SENT_MEM = loadSent(); lsSet(SENT_KEY, JSON.stringify(SENT_MEM)); }
+    function clearSent() {
+        SENT_MEM = { tasks: {}, stickies: { '1': {}, '2': {}, '3': {} }, stats: '', prefs: '', order: '', canvas: {}, gallery: {}, images: {}, legacy: false };
+        lsSet(SENT_KEY, JSON.stringify(SENT_MEM));
+    }
+    function getDel() {
+        if (!DEL_MEM) DEL_MEM = readJSON(DEL_KEY, null) || { tasks: {}, stickies: {} };
+        DEL_MEM.tasks = DEL_MEM.tasks || {};
+        DEL_MEM.stickies = DEL_MEM.stickies || {};
+        return DEL_MEM;
+    }
+    function saveDel(d) { if (d) DEL_MEM = d; lsSet(DEL_KEY, JSON.stringify(DEL_MEM || { tasks: {}, stickies: {} })); }
+
+    function deleteField() {
+        try { return firebase.firestore.FieldValue.delete(); } catch (e) { return null; }
+    }
+
     function readStickies(i) {
         const raw = lsGet('studyStickies_' + i) || (i === 1 ? lsGet('studyStickies') : null);
         try { const a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
+
+    function canvasOf(i) { return lsGet('studyCanvas_' + i) || (i === 1 ? lsGet('studyCanvas') : null); }
 
     /* ---------- the sync pill ---------- */
     const PILL_KEYS = { boot: 'sync.boot', syncing: 'sync.syncing', synced: 'sync.synced', offline: 'sync.offline', error: 'sync.error' };
@@ -2452,7 +2576,7 @@ window.StudySync = (function () {
         mode = next;
         const pill = document.getElementById('sync-pill');
         const label = document.getElementById('sync-label');
-        if (pill) pill.setAttribute('data-state', next);
+        if (pill) { pill.hidden = false; pill.setAttribute('data-state', next); }
         if (label) {
             const key = PILL_KEYS[next] || 'sync.boot';
             label.setAttribute('data-i18n', key);
@@ -2460,30 +2584,43 @@ window.StudySync = (function () {
         }
     }
 
-    /* ---------- what a key means ---------- */
-    function valueOf(key) {
-        if (key === 'tasks') return tasks;
-        if (key === 'stats') return studyStats;
-        if (key === 'stickies') return { '1': readStickies(1), '2': readStickies(2), '3': readStickies(3) };
-        if (key === 'prefs') return { theme: lsGet('studyTheme') === 'dark' ? 'dark' : 'light', lang: lsGet('studyLang') === 'ar' ? 'ar' : 'en' };
-        if (key.indexOf('canvas') === 0) return lsGet('studyCanvas_' + key.slice(6));
-        if (key === 'gallery') return savedBoards;
-        if (key === 'images') return savedImages;
-        return null;
+    /* ---------- what the app tells us ---------- */
+    function dirty(kind, key) {
+        if (applyingRemote) return;
+        if (kind === 'canvas') dirtySet['canvas' + (key || 1)] = true;
+        else if (kind === 'gallery' || kind === 'images' || kind === 'tasks' || kind === 'stats' || kind === 'stickies' || kind === 'prefs') dirtySet[kind] = true;
+        else return;
+        scheduleFlush();
     }
 
-    /* tasks never travel as "running" — a timer belongs to the device that started it */
-    function tasksForCloud() {
-        return (Array.isArray(tasks) ? tasks : []).map(function (t) {
-            const copy = Object.assign({}, t);
-            copy.timerRunning = false;
-            copy.lastTick = null;
-            copy.sessionStart = null;
-            return copy;
-        });
+    function noteDelete(kind, id) {
+        if (id == null) return;
+        if (kind === 'gallery') deletingGallery[String(id)] = true;
+        else if (kind === 'images') deletingImages[String(id)] = true;
+        else if (kind === 'tasks' || kind === 'stickies') {
+            const del = getDel();
+            del[kind][String(id)] = nowTs();
+            saveDel(del);
+        } else return;
+        dirtySet[kind] = true;
+        scheduleFlush();
     }
 
-    /* ---------- image size guard (keeps every document under 1 MB) ---------- */
+    function clearDelete(kind, id) {
+        if (id == null) return;
+        if (kind !== 'tasks' && kind !== 'stickies') return;
+        const del = getDel();
+        if (del[kind][String(id)] !== undefined) { delete del[kind][String(id)]; saveDel(del); }
+    }
+
+    function scheduleFlush() {
+        if (flushTimer) clearTimeout(flushTimer);
+        flushTimer = setTimeout(function () { flushTimer = null; flush(); }, 2000);
+        if (!maxTimer) maxTimer = setTimeout(function () { maxTimer = null; if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; } flush(); }, 15000);
+        if (mode === 'synced') setMode(navigator.onLine ? 'syncing' : 'offline');
+    }
+
+    /* ---------- image size guard ---------- */
     function fitPayload(dataUrl, maxChars) {
         return new Promise(function (resolve) {
             if (typeof dataUrl !== 'string' || dataUrl.length <= maxChars) return resolve(dataUrl);
@@ -2512,203 +2649,435 @@ window.StudySync = (function () {
         });
     }
 
-    /* ---------- change detection from the app ---------- */
-    function dirty(kind, key) {
-        if (applyingRemote) return;
-        const stamp = nowTs();
-        const mark = function (k) { dirtySet[k] = true; localTs[k] = stamp; };
-        if (kind === 'canvas') { mark('canvas' + (key || 1)); }
-        else if (kind === 'gallery') { mark('gallery'); }
-        else if (kind === 'images') { mark('images'); }
-        else if (kind === 'tasks' || kind === 'stats' || kind === 'stickies' || kind === 'prefs') { mark(kind); }
-        else return;
-        persistLocalTs();
-        scheduleFlush();
-    }
-
-    function persistLocalTs() { lsSet(LOCAL_TS_KEY, JSON.stringify(localTs)); }
-
-    function scheduleFlush() {
-        if (flushTimer) clearTimeout(flushTimer);
-        flushTimer = setTimeout(function () { flushTimer = null; flush(); }, 2500);
-        if (!maxTimer) maxTimer = setTimeout(function () { maxTimer = null; if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; } flush(); }, 15000);
-        if (mode === 'synced') setMode(navigator.onLine ? 'syncing' : 'offline');
-    }
-
-    /* ---------- pushing ---------- */
-    function pushMainField(field, ts) {
+    /* ============================================================
+       PUSH — only what changed on this device, one field path each
+       ============================================================ */
+    function buildMainPatch(sent, now, pendingDelDone) {
+        const next = JSON.parse(JSON.stringify(sent));
         const patch = {};
-        patch[field] = { v: field === 'tasks' ? tasksForCloud() : valueOf(field), ts: ts };
-        return db.collection(MAIN_COL).doc(MAIN_DOC).set(patch, { merge: true }).then(function () { pushedTs[field] = ts; });
+        const wasLegacy = next.legacy !== true;
+        const dropLegacyFields = CLOUD_STATE.hasLegacy && CLOUD_STATE.hasItems;
+        if (CLOUD_STATE.hasLegacy && !CLOUD_STATE.hasItems) legacyCleanupNeeded = true;
+        let wrote = false;
+
+        // tasks, item by item
+        const tMap = {}, seen = {}, order = [];
+        (tasks || []).forEach(function (tk) {
+            if (!tk || tk.id == null) return;
+            const id = String(tk.id);
+            seen[id] = true;
+            order.push(id);
+            const h = hashOf(tk);
+            if (next.tasks[id] !== h) { tMap[id] = { v: tk, u: Number(tk.updatedAt) || CLOUD_U.tasks[id] || now }; next.tasks[id] = h; JUST_PUSHED[id] = nowTs(); wrote = true; }
+        });
+        const del = getDel();
+        Object.keys(next.tasks).forEach(function (id) {
+            if (!seen[id]) { tMap[id] = deleteField(); delete next.tasks[id]; wrote = true; }
+        });
+        Object.keys(del.tasks).forEach(function (id) {
+            if (seen[id]) { delete del.tasks[id]; return; }        // it came back: not a deletion any more
+            tMap[id] = deleteField();
+            wrote = true;
+            pendingDelDone.tasks.push(id);
+        });
+        saveDel(del);
+        if (dropLegacyFields || (wasLegacy && !CLOUD_STATE.hasLegacy)) {
+            // the old whole-list field is gone (or never existed): make sure it stays gone
+            tMap.v = deleteField(); tMap.ts = deleteField();
+            wrote = true;
+        }
+        if (wrote) patch.tasks = tMap;
+        const orderKey = order.join('|');
+        if (next.order !== orderKey) { patch.order = order; next.order = orderKey; }
+
+        // stickies, item by item, board by board
+        const sMap = {};
+        let sWrote = false;
+        [1, 2, 3].forEach(function (b) {
+            const arr = readStickies(b);
+            const board = {}, ids = {};
+            arr.forEach(function (n) {
+                if (!n || n.id == null) return;
+                const id = String(n.id);
+                ids[id] = true;
+                const h = hashOf(n);
+                if ((next.stickies[b] || {})[id] !== h) { board[id] = { v: n, u: Number(n.updatedAt) || CLOUD_U.stickies[id] || now }; next.stickies[b][id] = h; sWrote = true; }
+            });
+            Object.keys(next.stickies[b] || {}).forEach(function (id) {
+                if (!ids[id]) { board[id] = deleteField(); delete next.stickies[b][id]; sWrote = true; }
+            });
+            Object.keys(del.stickies).forEach(function (id) {
+                if (ids[id]) { delete del.stickies[id]; return; }
+                if ((next.stickies[b] || {})[id] === undefined && !(b === 1)) { /* keep trying on every board once */ }
+                board[id] = deleteField();
+                sWrote = true;
+                if (pendingDelDone.stickies.indexOf(id) < 0) pendingDelDone.stickies.push(id);
+            });
+            if (Object.keys(board).length) sMap[b] = board;
+        });
+        if (dropLegacyFields || (wasLegacy && !CLOUD_STATE.hasLegacy)) { sMap.v = deleteField(); sMap.ts = deleteField(); sWrote = true; }
+        if (sWrote) patch.stickies = sMap;
+
+        // stats and interface settings travel as one value each
+        const sHash = hashOf(studyStats);
+        if (next.stats !== sHash) { patch.stats = { v: studyStats, u: now }; next.stats = sHash; wrote = true; }
+        const prefs = { theme: lsGet('studyTheme') === 'dark' ? 'dark' : 'light', lang: lsGet('studyLang') === 'ar' ? 'ar' : 'en', app: APP_VERSION };
+        const pHash = hashOf(prefs);
+        if (next.prefs !== pHash) { patch.prefs = { v: prefs, u: now }; next.prefs = pHash; wrote = true; }
+
+        if (wasLegacy) next.legacy = true;
+
+        return { patch: patch, next: next, hasWork: wrote || sWrote || !!patch.order };
     }
 
-    function pushCanvas(i, ts) {
-        const data = valueOf('canvas' + i);
-        if (typeof data !== 'string' || !data.length) return Promise.resolve();
+    function pushCanvas(i, sent, now) {
+        const data = canvasOf(i);
+        if (typeof data !== 'string' || !data.length) return Promise.resolve(null);
+        const h = data.length + ':' + data.slice(-64);
+        if (sent.canvas[i] === h) return Promise.resolve(null);
         return fitPayload(data, MAX_IMG_CHARS).then(function (small) {
             if (!small) return null;
-            return db.collection(CANVAS_COL).doc(String(i)).set({ v: small, ts: ts }, { merge: true })
-                .then(function () { pushedTs['canvas' + i] = ts; });
-        });
-    }
-
-    function pushGalleryItem(board, ts) {
-        if (!board || board.id == null) return Promise.resolve();
-        const copy = Object.assign({}, board);
-        // raw (restores the board) and img (the gallery thumbnail) share one 1 MB document
-        return fitPayload(copy.raw || copy.img, BOARD_RAW_CHARS).then(function (smallRaw) {
-            if (smallRaw) { if (copy.raw) copy.raw = smallRaw; else copy.img = smallRaw; }
-            return fitPayload(copy.img, BOARD_THUMB_CHARS).then(function (smallImg) {
-                if (smallImg) copy.img = smallImg;
-                if (JSON.stringify(copy).length > 900000) return null;
-                return db.collection(GALLERY_COL).doc(String(board.id)).set({ v: copy, ts: ts }, { merge: true })
-                    .then(function () { pushedTs['gallery:' + board.id] = ts; });
+            return db.collection(CANVAS_COL).doc(String(i)).set({ v: small, ts: now }, { merge: true }).then(function () {
+                sent.canvas[i] = h;
+                return true;
             });
         });
     }
 
-    function pushImageItem(im, ts) {
-        if (!im || !im.id) return Promise.resolve();
-        return fitPayload(im.dataUrl, MAX_IMG_CHARS).then(function (small) {
-            const copy = Object.assign({}, im);
-            if (small) copy.dataUrl = small;
-            return db.collection(IMAGES_COL).doc(String(im.id)).set({ v: copy, ts: ts }, { merge: true })
-                .then(function () { pushedTs['image:' + im.id] = ts; });
+    function pushGalleryItem(board, now) {
+        if (!board || board.id == null) return Promise.resolve(false);
+        const copy = Object.assign({}, board);
+        return fitPayload(copy.raw || copy.img, BOARD_RAW_CHARS).then(function (smallRaw) {
+            if (smallRaw) { if (copy.raw) copy.raw = smallRaw; else copy.img = smallRaw; }
+            return fitPayload(copy.img, BOARD_THUMB_CHARS).then(function (smallImg) {
+                if (smallImg) copy.img = smallImg;
+                if (JSON.stringify(copy).length > 900000) return false;
+                return db.collection(GALLERY_COL).doc(String(board.id)).set({ v: copy, ts: now }, { merge: true }).then(function () { return true; });
+            });
         });
     }
 
-    function pushCollection(kind, ts) {
+    function pushImageItem(im, now) {
+        if (!im || !im.id) return Promise.resolve(false);
+        return fitPayload(im.dataUrl, MAX_IMG_CHARS).then(function (small) {
+            const copy = Object.assign({}, im);
+            if (small) copy.dataUrl = small;
+            return db.collection(IMAGES_COL).doc(String(im.id)).set({ v: copy, ts: now }, { merge: true }).then(function () { return true; });
+        });
+    }
+
+    function buildCollectionJobs(kind, sent, now) {
         const isGallery = kind === 'gallery';
         const col = isGallery ? GALLERY_COL : IMAGES_COL;
         const list = isGallery ? (savedBoards || []) : (savedImages || []);
         const known = isGallery ? knownGallery : knownImages;
         const deleting = isGallery ? deletingGallery : deletingImages;
-        const idOf = function (it) { return String(isGallery ? it.id : it.id); };
+        const sentMap = isGallery ? sent.gallery : sent.images;
         const jobs = [];
 
         list.forEach(function (it) {
             if (!it || it.id == null) return;
-            const id = idOf(it);
-            const cloudTs = known[id] ? Number(known[id]) || 0 : 0;
-            const localItemTs = Number(it.ts) || 0;
-            // only write when this item is newer than what the cloud already holds
-            if (cloudTs && localItemTs && localItemTs <= cloudTs) return;
-            jobs.push(isGallery ? pushGalleryItem(it, ts) : pushImageItem(it, ts));
+            const id = String(it.id);
+            const h = hashOf(it);
+            const cloudTs = Number(known[id]) || 0;
+            const localTs = Number(it.ts) || 0;
+            if (sentMap[id] === h) return;                       // already up there
+            if (cloudTs && localTs && localTs <= cloudTs) { sentMap[id] = h; return; } // cloud copy is newer
+            jobs.push((isGallery ? pushGalleryItem(it, now) : pushImageItem(it, now)).then(function (ok) {
+                if (ok) sentMap[id] = h;
+            }));
         });
 
-        // drop documents for items deleted here
-        const present = {};
-        list.forEach(function (it) { if (it && it.id != null) present[idOf(it)] = true; });
-        Object.keys(known).forEach(function (id) {
-            if (!present[id]) {
-                jobs.push(db.collection(col).doc(id).delete().then(function () { delete known[id]; }).catch(function () {}));
-            }
+        Object.keys(deleting).forEach(function (id) {
+            jobs.push(db.collection(col).doc(id).delete().then(function () { delete deleting[id]; delete sentMap[id]; delete known[id]; }).catch(function () {}));
         });
-        Object.keys(deleting).forEach(function (id) { delete deleting[id]; });
-
-        return Promise.all(jobs).then(function () { pushedTs[kind] = ts; });
+        return jobs;
     }
 
-    function flush() {
-        if (!db) return Promise.resolve();
-        if (flushing) { flushAgain = true; return Promise.resolve(); }
-        const keys = Object.keys(dirtySet);
-        if (!keys.length) return Promise.resolve();
-        if (!navigator.onLine) { setMode('offline'); return Promise.resolve(); }
+    /* bring the "already synced" map up to date with what the cloud really holds,
+       so a push can never be based on stale bookkeeping */
+    async function refreshSentFromCloud() {
+        const snap = await db.collection(MAIN_COL).doc(MAIN_DOC).get({ source: 'server' }).catch(function () { return null; });
+        if (!snap || !snap.exists) return;
+        const d = snap.data() || {};
+        const sent = getSent();
+        const ct = d.tasks || {};
+        CLOUD_STATE.hasLegacy = Array.isArray(ct.v);
+        CLOUD_STATE.hasItems = Object.keys(ct).some(function (k) {
+            return k !== 'v' && k !== 'ts' && ct[k] && ct[k].v && ct[k].v.id != null;
+        });
+        CLOUD_U.tasks = {};
+        Object.keys(ct).forEach(function (id) {
+            if (!ct[id] || !ct[id].v || ct[id].v.id == null) return;
+            sent.tasks[id] = hashOf(ct[id].v);
+            CLOUD_U.tasks[id] = Number(ct[id].u) || 0;
+        });
+        const cs = d.stickies || {};
+        CLOUD_U.stickies = {};
+        ['1', '2', '3'].forEach(function (b) {
+            const board = cs[b] || {};
+            Object.keys(board).forEach(function (id) {
+                if (!board[id] || !board[id].v) return;
+                sent.stickies[b][id] = hashOf(board[id].v);
+                CLOUD_U.stickies[id] = Number(board[id].u) || 0;
+            });
+        });
+        if (d.stats && d.stats.v) sent.stats = hashOf(d.stats.v);
+        if (d.prefs && d.prefs.v) {
+            sent.prefs = hashOf({ theme: d.prefs.v.theme, lang: d.prefs.v.lang, app: APP_VERSION });
+        }
+        if (Array.isArray(d.order)) sent.order = d.order.map(String).join('|');
+        saveSent(sent);
+    }
+
+    async function flush() {
+        if (!db) return Promise.resolve(false);
+        if (flushing) { flushAgain = true; return Promise.resolve(false); }
+        if (navigator.onLine) await refreshSentFromCloud();
+        const sent = getSent();
+        const now = nowTs();
+        const pendingDelDone = { tasks: [], stickies: [] };
+        const built = buildMainPatch(sent, now, pendingDelDone);
+        const canvasJobs = [1, 2, 3].map(function (i) { return pushCanvas(i, built.next, now); });
+        const collectionJobs = buildCollectionJobs('gallery', built.next, now).concat(buildCollectionJobs('images', built.next, now));
+
+        if (!built.hasWork && !canvasJobs.length && !collectionJobs.length) {
+            dirtySet = {};
+            updateModeFromQueue();
+            return Promise.resolve(true);
+        }
+        if (!navigator.onLine) { setMode('offline'); return Promise.resolve(false); }
 
         flushing = true;
         setMode('syncing');
-        const ts = nowTs();
-        const jobs = [];
 
-        ['tasks', 'stats', 'stickies', 'prefs'].forEach(function (f) {
-            if (dirtySet[f]) { delete dirtySet[f]; jobs.push(pushMainField(f, ts)); }
-        });
-        [1, 2, 3].forEach(function (i) {
-            const k = 'canvas' + i;
-            if (dirtySet[k]) { delete dirtySet[k]; jobs.push(pushCanvas(i, ts)); }
-        });
-        ['gallery', 'images'].forEach(function (k) {
-            if (dirtySet[k]) { delete dirtySet[k]; jobs.push(pushCollection(k, ts)); }
-        });
+        const mainJob = built.hasWork
+            ? db.collection(MAIN_COL).doc(MAIN_DOC).set(built.patch, { merge: true })
+            : Promise.resolve(true);
 
-        return Promise.all(jobs.map(function (p) { return p.catch(function (e) { return { __err: e }; }); }))
-            .then(function (results) {
-                let failed = null, permission = false;
-                results.forEach(function (r) { if (r && r.__err) { failed = r.__err; if (isPermErr(r.__err)) permission = true; } });
-                flushing = false;
-                if (failed) {
-                    // keep the failed work queued for the next attempt
-                    keys.forEach(function (k) { dirtySet[k] = true; });
-                    setMode(permission ? 'error' : (navigator.onLine ? 'syncing' : 'offline'));
-                    if (!permission) scheduleRetry();
-                } else {
-                    persistLocalTs();
-                    setMode(Object.keys(dirtySet).length ? 'syncing' : 'synced');
+        return Promise.all([mainJob].concat(canvasJobs, collectionJobs).map(function (p) {
+            return p.then(function (r) { return r === false ? { __skip: true } : r; }).catch(function (e) { return { __err: e }; });
+        })).then(function (results) {
+            let failed = null, permission = false;
+            results.forEach(function (r) { if (r && r.__err) { failed = r.__err; if (isPermErr(r.__err)) permission = true; } });
+            flushing = false;
+            if (failed) {
+                setMode(permission ? 'error' : (navigator.onLine ? 'syncing' : 'offline'));
+                if (!permission) scheduleRetry();
+            } else {
+                saveSent(built.next);
+                if (legacyCleanupNeeded) {
+                    legacyCleanupNeeded = false;
+                    dirtySet.tasks = true; dirtySet.stickies = true;
+                    setTimeout(function () { flush(); }, 1500);
                 }
-                if (flushAgain) { flushAgain = false; flush(); }
-            });
+                if (pendingDelDone.tasks.length || pendingDelDone.stickies.length) {
+                    const del = getDel();
+                    pendingDelDone.tasks.forEach(function (id) { delete del.tasks[id]; });
+                    pendingDelDone.stickies.forEach(function (id) { delete del.stickies[id]; });
+                    saveDel(del);
+                }
+                dirtySet = {};
+                setMode('synced');
+            }
+            if (flushAgain) { flushAgain = false; flush(); }
+            return !failed;
+        });
     }
 
-    let retryTimer = null;
     function scheduleRetry() {
         if (retryTimer) return;
-        retryTimer = setTimeout(function () { retryTimer = null; if (Object.keys(dirtySet).length) flush(); }, 20000);
+        retryTimer = setTimeout(function () { retryTimer = null; if (Object.keys(dirtySet).length) flush(); }, 15000);
     }
 
-    /* ---------- pulling ---------- */
+    /* ============================================================
+       PULL — the cloud's items win unless this device changed them
+       ============================================================ */
     function isPermErr(e) {
         const c = (e && (e.code || e.message)) || '';
         return String(c).indexOf('permission-denied') >= 0 || String(c).indexOf('insufficient permissions') >= 0;
     }
 
-    function timerRunning() { return (tasks || []).some(function (t) { return t && t.timerRunning; }); }
+    function timerRunning() { return (tasks || []).some(function (tk) { return tk && tk.timerRunning; }); }
 
-    function applyTasks(value, ts) {
-        if (!Array.isArray(value)) return;
-        if (timerRunning()) { pendingRemote.tasks = { value: value, ts: ts }; return; }
-        // the newest cloud version this device has seen or written: anything it
-        // created after that moment is work the incoming copy never had
-        const cutoff = Math.max(Number(appliedTs.tasks) || 0, Number(pushedTs.tasks) || 0);
-        const res = reconcile(tasks, value, cutoff);
-        tasks = res.list;
+    function pullTasks(data, sent) {
+        let cloud = data.tasks || {};
+        const hasItems = Object.keys(cloud).some(function (k) {
+            return k !== 'v' && k !== 'ts' && cloud[k] && cloud[k].v && cloud[k].v.id != null;
+        });
+        // the first build of this sync kept the whole list in one field. Read it when the
+        // item map is still empty, and let those items upload as items (so nothing is lost
+        // when the old field is dropped later).
+        let legacyConverted = false;
+        if (!hasItems && Array.isArray(cloud.v)) {
+            const legacy = {};
+            cloud.v.forEach(function (tk) { if (tk && tk.id != null) legacy[String(tk.id)] = { v: tk, u: Number(cloud.ts) || 0 }; });
+            cloud = legacy;
+            legacyConverted = true;
+        }
+        const localById = {};
+        (tasks || []).forEach(function (tk) { if (tk && tk.id != null) localById[String(tk.id)] = tk; });
+
+        const out = {};
+        const fromCloud = {};
+        const del = getDel();
+        let changed = false;
+        Object.keys(cloud).forEach(function (id) {
+            const cell = cloud[id];
+            if (!cell || !cell.v) return;
+            if (del.tasks[id] !== undefined) return;      // deleted on this device, not uploaded yet
+            const local = localById[id];
+            if (local) {
+                const localDirty = sent.tasks[id] !== hashOf(local);
+                const localNewer = (Number(local.updatedAt) || 0) >= (Number(cell.u) || 0);
+                const takeLocal = localDirty && localNewer;   // edited here, and more recently
+                out[id] = takeLocal ? local : cell.v;
+                if (!takeLocal) {
+                    fromCloud[id] = true;
+                    sent.tasks[id] = hashOf(cell.v);          // the cloud copy is the one we keep
+                    if (hashOf(cell.v) !== hashOf(local)) changed = true;
+                }
+            } else {
+                out[id] = cell.v;
+                fromCloud[id] = true;
+                if (!legacyConverted) sent.tasks[id] = hashOf(cell.v);  // legacy items still have to be uploaded as items
+                changed = true;
+            }
+        });
+        Object.keys(localById).forEach(function (id) {
+            if (out[id]) return;
+            if (sent.tasks[id] === undefined) { out[id] = localById[id]; return; }  // created here, never uploaded yet
+            if (JUST_PUSHED[id]) { out[id] = localById[id]; dirtySet.tasks = true; return; } // our own write is still landing
+            changed = true;                                                        // deleted on another device
+        });
+
+        const order = Array.isArray(data.order) ? data.order.map(String) : [];
+        const ordered = [];
+        order.forEach(function (id) { if (out[id]) { ordered.push(out[id]); delete out[id]; } });
+        Object.keys(out).forEach(function (id) { ordered.unshift(out[id]); });
+
+        if (!changed) return;
+        tasks = ordered;
         normalizeTasks();
         lsSet('studyTasks', JSON.stringify(tasks));
-        appliedTs.tasks = ts;
+        // whatever normalisation touched is still "in sync": remember it as such,
+        // otherwise it would look like a fresh local edit and win conflicts
+        if (!legacyConverted) {
+            tasks.forEach(function (tk) {
+                if (!tk || tk.id == null) return;
+                const id = String(tk.id);
+                if (fromCloud[id]) sent.tasks[id] = hashOf(tk);
+            });
+        }
+        try { if (typeof reseedTaskStamps === 'function') reseedTaskStamps(); } catch (e) {}
         try { renderTasks(); updateProgress(); renderToday(); } catch (e) {}
-        // work this device did that the incoming copy never had goes back up
-        if (res.added > 0) { dirtySet.tasks = true; scheduleFlush(); }
     }
 
-    function applyStats(value, ts) {
-        if (!value || typeof value !== 'object') return;
-        studyStats = value;
+    function pullStickies(data, sent) {
+        let cloud = data.stickies || {};
+        if (cloud.v && !Array.isArray(cloud.v)) {
+            const legacy = {};
+            ['1', '2', '3'].forEach(function (b) {
+                const board = cloud.v[b];
+                if (!Array.isArray(board)) return;
+                legacy[b] = {};
+                board.forEach(function (n) { if (n && n.id != null) legacy[b][String(n.id)] = { v: n, u: Number(cloud.ts) || 0 }; });
+            });
+            cloud = legacy;
+        }
+        let changed = false;
+        [1, 2, 3].forEach(function (b) {
+            const cloudBoard = cloud[String(b)] || {};
+            const localArr = readStickies(b);
+            const localById = {};
+            localArr.forEach(function (n) { if (n && n.id != null) localById[String(n.id)] = n; });
+            const out = [];
+            const seen = {};
+            const delS = getDel();
+            Object.keys(cloudBoard).forEach(function (id) {
+                const cell = cloudBoard[id];
+                if (!cell || !cell.v) return;
+                if (delS.stickies[id] !== undefined) return;
+                seen[id] = true;
+                const local = localById[id];
+                const localDirty = local && (sent.stickies[b] || {})[id] !== hashOf(local);
+                const localNewer = local && (Number(local.updatedAt) || 0) >= (Number(cell.u) || 0);
+                const takeLocal = localDirty && localNewer;
+                out.push(takeLocal ? local : cell.v);
+                if (!takeLocal) {
+                    sent.stickies[b][id] = hashOf(cell.v);
+                    if (!local || hashOf(cell.v) !== hashOf(local)) changed = true;
+                }
+            });
+            localArr.forEach(function (n) {
+                if (!n || n.id == null) return;
+                const id = String(n.id);
+                if (seen[id]) return;
+                if ((sent.stickies[b] || {})[id] === undefined) out.push(n);   // new here
+                else changed = true;                                           // deleted elsewhere
+            });
+            const before = hashOf(localArr);
+            lsSet('studyStickies_' + b, JSON.stringify(out));
+            if (b === 1) lsSet('studyStickies', JSON.stringify(out));
+            if (b === currentBoardIndex) savedStickies = out;
+            if (hashOf(out) !== before) changed = true;
+        });
+        if (changed) { try { if (typeof reseedStickyStamps === 'function') reseedStickyStamps(); renderStickies(); } catch (e) {} }
+    }
+
+    function mergeStats(localS, remoteS) {
+        if (!localS) return remoteS;
+        if (!remoteS) return localS;
+        const out = Object.assign({}, localS);
+        const num = function (o, k) { return Number(o && o[k]) || 0; };
+        out.totalSec = Math.max(num(localS, 'totalSec'), num(remoteS, 'totalSec'));
+        out.streak = Math.max(num(localS, 'streak'), num(remoteS, 'streak'));
+        out.bestStreak = Math.max(num(localS, 'bestStreak'), num(remoteS, 'bestStreak'), out.streak);
+        const d1 = localS.lastStudyDate ? new Date(localS.lastStudyDate).getTime() : 0;
+        const d2 = remoteS.lastStudyDate ? new Date(remoteS.lastStudyDate).getTime() : 0;
+        out.lastStudyDate = d1 >= d2 ? localS.lastStudyDate : remoteS.lastStudyDate;
+        const m1 = localS.lastManualStreakDate || '', m2 = remoteS.lastManualStreakDate || '';
+        out.lastManualStreakDate = m1 >= m2 ? localS.lastManualStreakDate : remoteS.lastManualStreakDate;
+        out.currentWeekStart = localS.currentWeekStart || remoteS.currentWeekStart;
+        out.subjectTotal = {};
+        out.subjectWeek = {};
+        SUBJECTS.forEach(function (s) {
+            out.subjectTotal[s] = Math.max(num(localS.subjectTotal, s), num(remoteS.subjectTotal, s));
+            out.subjectWeek[s] = Math.max(num(localS.subjectWeek, s), num(remoteS.subjectWeek, s));
+        });
+        const lTot = num(localS, 'totalSec'), rTot = num(remoteS, 'totalSec');
+        out.daily = lTot >= rTot ? localS.daily : remoteS.daily;
+        return out;
+    }
+
+    function pullStats(cell, sent) {
+        if (!cell || !cell.v) return;
+        const before = hashOf(studyStats);
+        const merged = mergeStats(studyStats, cell.v);
+        if (hashOf(merged) === before) return;
+        studyStats = merged;
         normalizeStats();
         lsSet('studyStats', JSON.stringify(studyStats));
-        appliedTs.stats = ts;
         try { renderDashboard(); } catch (e) {}
+        // our numbers were bigger: they still need to go up
+        if (hashOf(studyStats) !== hashOf(cell.v)) dirtySet.stats = true;
     }
 
-    function applyStickies(value, ts) {
-        if (!value || typeof value !== 'object') return;
-        const cutoff = Math.max(Number(appliedTs.stickies) || 0, Number(pushedTs.stickies) || 0);
-        let added = 0;
-        [1, 2, 3].forEach(function (i) {
-            const remoteArr = Array.isArray(value[String(i)]) ? value[String(i)] : [];
-            const res = reconcile(readStickies(i), remoteArr, cutoff);
-            added += res.added;
-            lsSet('studyStickies_' + i, JSON.stringify(res.list));
-            if (i === 1) lsSet('studyStickies', JSON.stringify(res.list));
-            if (i === currentBoardIndex) { savedStickies = res.list; }
-        });
-        appliedTs.stickies = ts;
-        try { renderStickies(); } catch (e) {}
-        if (added > 0) { dirtySet.stickies = true; scheduleFlush(); }
+    function pullPrefs(cell, sent) {
+        if (!cell || !cell.v) return;
+        const u = Number(cell.u) || Number(cell.ts) || 0;   // older docs stored the time as `ts`
+        const current = { theme: lsGet('studyTheme') === 'dark' ? 'dark' : 'light', lang: lsGet('studyLang') === 'ar' ? 'ar' : 'en' };
+        const localDirty = !!sent.prefs && sent.prefs !== hashOf({ theme: current.theme, lang: current.lang, app: APP_VERSION });
+        if (localDirty) return;                    // this device changed them and has not uploaded yet
+        if (u <= lastPrefsU) return;
+        lastPrefsU = u;
+        applyPrefs(cell.v, u);
+        sent.prefs = hashOf({ theme: cell.v.theme, lang: cell.v.lang, app: APP_VERSION });
+        saveSent(sent);
     }
 
     function applyPrefs(value, ts) {
         if (!value || typeof value !== 'object') return;
-        appliedTs.prefs = ts;
         applyingRemote = true;
         try {
             const theme = value.theme === 'dark' ? 'dark' : 'light';
@@ -2725,52 +3094,54 @@ window.StudySync = (function () {
         } catch (e) {} finally { applyingRemote = false; }
     }
 
-    function applyCanvas(i, dataUrl, ts) {
+    function pullCanvas(i, dataUrl, ts) {
         if (typeof dataUrl !== 'string' || !dataUrl.length) return;
+        const sent = getSent();
         lsSet('studyCanvas_' + i, dataUrl);
-        appliedTs['canvas' + i] = ts;
+        sent.canvas[i] = dataUrl.length + ':' + dataUrl.slice(-64);
+        saveSent(sent);
         if (i === currentBoardIndex && canvas && ctx && !isDrawing) {
             const img = new Image();
             img.onload = function () {
-                try {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, 0, 0);
-                    updateMainCanvasImage();
-                } catch (e) {}
+                try { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); updateMainCanvasImage(); } catch (e) {}
             };
             img.src = dataUrl;
         }
     }
 
-    function applyGalleryItem(id, board, ts) {
+    function pullGalleryItem(id, board, ts) {
         if (!board || board.id == null) return;
         const idx = (savedBoards || []).findIndex(function (b) { return String(b.id) === String(id); });
+        const sent = getSent();
         if (idx >= 0) {
-            const localItemTs = Number(savedBoards[idx].ts) || 0;
-            if (localItemTs && Number(board.ts) && Number(board.ts) <= localItemTs) { appliedTs['gallery:' + id] = ts; return; }
+            const localTs = Number(savedBoards[idx].ts) || 0;
+            if (localTs && Number(board.ts) && Number(board.ts) <= localTs) return;
             savedBoards[idx] = board;
         } else {
             savedBoards.push(board);
         }
         savedBoards.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
         lsSet('savedBoards', JSON.stringify(savedBoards));
-        appliedTs['gallery:' + id] = ts;
+        sent.gallery[id] = hashOf(board);
+        saveSent(sent);
         try { renderGallery(); } catch (e) {}
     }
 
-    function applyImageItem(id, im, ts) {
+    function pullImageItem(id, im, ts) {
         if (!im || !im.id) return;
         const idx = (savedImages || []).findIndex(function (x) { return String(x.id) === String(id); });
+        const sent = getSent();
         if (idx >= 0) {
-            const localItemTs = Number(savedImages[idx].ts) || 0;
-            if (localItemTs && Number(im.ts) && Number(im.ts) <= localItemTs) { appliedTs['image:' + id] = ts; return; }
+            const localTs = Number(savedImages[idx].ts) || 0;
+            if (localTs && Number(im.ts) && Number(im.ts) <= localTs) return;
             savedImages[idx] = im;
         } else {
             savedImages.unshift(im);
         }
         while (savedImages.length > 20) savedImages.pop();
         lsSet('studyImages', JSON.stringify(savedImages));
-        appliedTs['image:' + id] = ts;
+        sent.images[id] = hashOf(im);
+        saveSent(sent);
         try { renderImageLibrary(); } catch (e) {}
     }
 
@@ -2782,7 +3153,6 @@ window.StudySync = (function () {
             try { renderGallery(); } catch (e) {}
         }
     }
-
     function removeImageItem(id) {
         const before = savedImages.length;
         savedImages = savedImages.filter(function (x) { return String(x.id) !== String(id); });
@@ -2792,24 +3162,58 @@ window.StudySync = (function () {
         }
     }
 
+    function pullMain(data) {
+        if (!data) return;
+        const sent = getSent();
+        if (timerRunning()) {
+            // a running timer owns the task list until it stops
+            pendingRemote.tasks = { data: data };
+        } else {
+            pullTasks(data, sent);
+        }
+        pullStickies(data, sent);
+        pullStats(data.stats, sent);
+        pullPrefs(data.prefs, sent);
+        saveSent(sent);
+    }
+
+    async function pullCollections() {
+        const gsnap = await db.collection(GALLERY_COL).get({ source: 'server' }).catch(function () { return null; });
+        if (gsnap) {
+            gsnap.forEach(function (doc) {
+                const d = doc.data() || {};
+                const ts = Number(d.ts) || 0;
+                knownGallery[String(doc.id)] = ts;
+                if (d.v) pullGalleryItem(String(doc.id), d.v, ts);
+            });
+        }
+        const isnap = await db.collection(IMAGES_COL).get({ source: 'server' }).catch(function () { return null; });
+        if (isnap) {
+            isnap.forEach(function (doc) {
+                const d = doc.data() || {};
+                const ts = Number(d.ts) || 0;
+                knownImages[String(doc.id)] = ts;
+                if (d.v) pullImageItem(String(doc.id), d.v, ts);
+            });
+        }
+        for (let i = 1; i <= 3; i++) {
+            const doc = await db.collection(CANVAS_COL).doc(String(i)).get({ source: 'server' }).catch(function () { return null; });
+            if (!doc || !doc.exists) continue;
+            const d = doc.data() || {};
+            const local = canvasOf(i);
+            const sent = getSent();
+            if (!local || !sent.canvas[i]) pullCanvas(i, d.v, Number(d.ts) || 0);
+        }
+    }
+
+    /* ---------- listeners ---------- */
     function attachListeners() {
         if (listenersOn) return;
         listenersOn = true;
 
         db.collection(MAIN_COL).doc(MAIN_DOC).onSnapshot(function (snap) {
-            if (!snap || !snap.exists) { firstSyncDone = true; updateModeFromQueue(); return; }
-            const data = snap.data() || {};
-            ['tasks', 'stats', 'stickies', 'prefs'].forEach(function (f) {
-                const cell = data[f];
-                if (!cell || typeof cell !== 'object') return;
-                const ts = Number(cell.ts) || 0;
-                if (!ts) return;
-                if (ts <= (pushedTs[f] || 0) || ts <= (appliedTs[f] || 0)) return;
-                if (f === 'tasks') applyTasks(cell.v, ts);
-                else if (f === 'stats') applyStats(cell.v, ts);
-                else if (f === 'prefs') applyPrefs(cell.v, ts);
-                else applyStickies(cell.v, ts);
-            });
+            if (!snap || !snap.exists) { firstSyncDone = true; return; }
+            pullMain(snap.data() || {});
             firstSyncDone = true;
             updateModeFromQueue();
         }, onSnapshotError);
@@ -2818,9 +3222,9 @@ window.StudySync = (function () {
             db.collection(CANVAS_COL).doc(String(i)).onSnapshot(function (snap) {
                 if (!snap || !snap.exists) return;
                 const d = snap.data() || {};
-                const ts = Number(d.ts) || 0;
-                if (!ts || ts <= (pushedTs['canvas' + i] || 0) || ts <= (appliedTs['canvas' + i] || 0)) return;
-                applyCanvas(i, d.v, ts);
+                const sent = getSent();
+                if (sent.canvas[i] === (String(d.v || '').length + ':' + String(d.v || '').slice(-64))) return;
+                pullCanvas(i, d.v, Number(d.ts) || 0);
             }, onSnapshotError);
         });
 
@@ -2836,10 +3240,9 @@ window.StudySync = (function () {
                     return;
                 }
                 const d = ch.doc.data() || {};
-                const ts = Number(d.ts) || 0;
-                knownGallery[id] = ts;
-                if (ts <= (pushedTs['gallery:' + id] || 0) || ts <= (appliedTs['gallery:' + id] || 0)) return;
-                applyGalleryItem(id, d.v, ts);
+                knownGallery[id] = Number(d.ts) || 0;
+                const sent = getSent();
+                if (d.v && sent.gallery[id] !== hashOf(d.v)) pullGalleryItem(id, d.v, Number(d.ts) || 0);
             });
         }, onSnapshotError);
 
@@ -2855,10 +3258,9 @@ window.StudySync = (function () {
                     return;
                 }
                 const d = ch.doc.data() || {};
-                const ts = Number(d.ts) || 0;
-                knownImages[id] = ts;
-                if (ts <= (pushedTs['image:' + id] || 0) || ts <= (appliedTs['image:' + id] || 0)) return;
-                applyImageItem(id, d.v, ts);
+                knownImages[id] = Number(d.ts) || 0;
+                const sent = getSent();
+                if (d.v && sent.images[id] !== hashOf(d.v)) pullImageItem(id, d.v, Number(d.ts) || 0);
             });
         }, onSnapshotError);
     }
@@ -2872,286 +3274,6 @@ window.StudySync = (function () {
         if (!navigator.onLine) return setMode('offline');
         if (Object.keys(dirtySet).length) return setMode('syncing');
         setMode(firstSyncDone ? 'synced' : 'syncing');
-    }
-
-    /* ---------- first run: push, adopt, or merge ---------- */
-    function hasLocalData() {
-        return (Array.isArray(tasks) && tasks.length > 0)
-            || (Array.isArray(savedBoards) && savedBoards.length > 0)
-            || (Array.isArray(savedImages) && savedImages.length > 0)
-            || (studyStats && (Number(studyStats.totalSec) > 0 || Number(studyStats.streak) > 0))
-            || [1, 2, 3].some(function (i) { return readStickies(i).length > 0; })
-            || [1, 2, 3].some(function (i) { return !!lsGet('studyCanvas_' + i); });
-    }
-
-    function mergeById(localArr, remoteArr, pick) {
-        const byId = {}, order = [];
-        (localArr || []).forEach(function (it) {
-            if (!it || it.id == null) return;
-            const k = String(it.id);
-            if (byId[k] === undefined) order.push(k);
-            byId[k] = it;
-        });
-        (remoteArr || []).forEach(function (it) {
-            if (!it || it.id == null) return;
-            const k = String(it.id);
-            if (byId[k] === undefined) { order.push(k); byId[k] = it; }
-            else byId[k] = pick(byId[k], it);
-        });
-        return order.map(function (k) { return byId[k]; });
-    }
-
-    function mergeStats(localS, remoteS, remoteNewer) {
-        if (!localS) return remoteS;
-        if (!remoteS) return localS;
-        const out = Object.assign({}, remoteNewer ? remoteS : localS);
-        const num = function (o, k) { return Number(o && o[k]) || 0; };
-        out.totalSec = Math.max(num(localS, 'totalSec'), num(remoteS, 'totalSec'));
-        out.streak = Math.max(num(localS, 'streak'), num(remoteS, 'streak'));
-        out.bestStreak = Math.max(num(localS, 'bestStreak'), num(remoteS, 'bestStreak'), out.streak);
-        const d1 = localS.lastStudyDate ? new Date(localS.lastStudyDate).getTime() : 0;
-        const d2 = remoteS.lastStudyDate ? new Date(remoteS.lastStudyDate).getTime() : 0;
-        out.lastStudyDate = d1 >= d2 ? localS.lastStudyDate : remoteS.lastStudyDate;
-        out.subjectTotal = {};
-        out.subjectWeek = {};
-        SUBJECTS.forEach(function (s) {
-            out.subjectTotal[s] = Math.max(num(localS.subjectTotal, s), num(remoteS.subjectTotal, s));
-            out.subjectWeek[s] = Math.max(num(localS.subjectWeek, s), num(remoteS.subjectWeek, s));
-        });
-        out.daily = num(localS, 'totalSec') >= num(remoteS, 'totalSec') ? localS.daily : remoteS.daily;
-        return out;
-    }
-
-    async function pushAll(ts) {
-        ['tasks', 'stats', 'stickies', 'prefs', 'canvas1', 'canvas2', 'canvas3', 'gallery', 'images'].forEach(function (k) {
-            dirtySet[k] = true; localTs[k] = ts;
-        });
-        persistLocalTs();
-        await flush();
-    }
-
-    async function adoptRemote(remote) {
-        const ts = nowTs();
-        if (remote.tasks && remote.tasks.v) applyTasks(remote.tasks.v, Number(remote.tasks.ts) || ts);
-        if (remote.stats && remote.stats.v) applyStats(remote.stats.v, Number(remote.stats.ts) || ts);
-        if (remote.stickies && remote.stickies.v) applyStickies(remote.stickies.v, Number(remote.stickies.ts) || ts);
-        if (remote.prefs && remote.prefs.v) applyPrefs(remote.prefs.v, Number(remote.prefs.ts) || ts);
-    }
-
-    /* an item's own age: tasks and stickies carry it inside the id, boards and images in .ts */
-    function itemTs(it) {
-        if (!it || it.id == null) return 0;
-        const m = /(\d{10,})/.exec(String(it.id));
-        if (m) return Number(m[1]) || 0;
-        return Number(it.ts) || 0;
-    }
-
-    /* Which side is the newer picture of the same list?
-       The newer side already reflects deletions, so it wins; anything the other
-       side created after that moment is still kept, because the winner never saw it. */
-    function mergeLists(localArr, remoteArr, locTs, cloudTs, mergeDuplicate) {
-        const local = Array.isArray(localArr) ? localArr.filter(function (x) { return x && x.id != null; }) : [];
-        const remote = Array.isArray(remoteArr) ? remoteArr.filter(function (x) { return x && x.id != null; }) : [];
-        const seen = {};
-        const out = [];
-        const add = function (it) {
-            const k = String(it.id);
-            if (seen[k]) return false;
-            seen[k] = true;
-            out.push(it);
-            return true;
-        };
-        const extrasAfter = function (list, cutoff) {
-            list.forEach(function (it) { const t = itemTs(it); if (!t || t > cutoff) add(it); });
-        };
-
-        if (!locTs) {
-            // first run of sync on this device: keep both sides, lose nothing
-            local.forEach(function (it) { add(it); });
-            remote.forEach(function (it) {
-                const k = String(it.id);
-                if (seen[k]) {
-                    if (mergeDuplicate) {
-                        const idx = out.findIndex(function (x) { return String(x.id) === k; });
-                        if (idx >= 0) out[idx] = mergeDuplicate(out[idx], it);
-                    }
-                    return;
-                }
-                add(it);
-            });
-        } else if (locTs > cloudTs) {
-            local.forEach(add);
-            extrasAfter(remote, locTs);
-        } else {
-            remote.forEach(add);
-            extrasAfter(local, cloudTs);
-        }
-        return out;
-    }
-
-    /* live updates: the incoming copy is the newer picture, so it wins.
-       Anything this device created after it last saw the cloud is kept on top,
-       because the other device could not have seen it yet. */
-    const CONFLICT_WINDOW = 60000; // an item this fresh may simply not have reached the other device yet
-
-    function keepLocal(it, lastCloud) {
-        const t = itemTs(it);
-        if (!t) return true;                       // cannot date it: never drop it
-        if (t > lastCloud) return true;            // created after the newest cloud copy we know
-        if (t > nowTs() - CONFLICT_WINDOW) return true; // created moments ago, maybe mid-flight
-        return false;                              // older than both: the other copy really removed it
-    }
-
-    function reconcile(localArr, remoteArr, lastCloud) {
-        const out = [];
-        const seen = {};
-        (Array.isArray(remoteArr) ? remoteArr : []).forEach(function (it) {
-            if (!it || it.id == null) return;
-            const k = String(it.id);
-            if (seen[k]) return;
-            seen[k] = true;
-            out.push(it);
-        });
-        let added = 0;
-        (Array.isArray(localArr) ? localArr : []).forEach(function (it) {
-            if (!it || it.id == null) return;
-            const k = String(it.id);
-            if (seen[k]) return;
-            if (keepLocal(it, lastCloud)) { seen[k] = true; out.push(it); added++; }
-        });
-        return { list: out, added: added };
-    }
-
-    async function mergeWithRemote(remote) {
-        const ts = nowTs();
-        const remoteTs = function (f) { return Number(remote[f] && remote[f].ts) || 0; };
-        const taskMerge = function (l, r) {
-            const base = Object.assign({}, (Number(r.timeSec) || 0) > (Number(l.timeSec) || 0) ? r : l);
-            base.timeSec = Math.max(Number(l.timeSec) || 0, Number(r.timeSec) || 0);
-            base.commitSec = Math.min(base.timeSec, Math.max(Number(l.commitSec) || 0, Number(r.commitSec) || 0));
-            return base;
-        };
-
-        // tasks
-        if (remote.tasks && Array.isArray(remote.tasks.v)) {
-            const merged = mergeLists(tasks, remote.tasks.v, Number(localTs.tasks) || 0, remoteTs('tasks'), taskMerge);
-            if (merged.length || (tasks || []).length) {
-                tasks = merged;
-                normalizeTasks();
-                lsSet('studyTasks', JSON.stringify(tasks));
-                try { renderTasks(); updateProgress(); renderToday(); } catch (e) {}
-            }
-        }
-
-        // stats: keep the most advanced numbers from either side
-        if (remote.stats && remote.stats.v) {
-            studyStats = mergeStats(studyStats, remote.stats.v, remoteTs('stats') > (localTs.stats || 0));
-            normalizeStats();
-            lsSet('studyStats', JSON.stringify(studyStats));
-            try { renderDashboard(); } catch (e) {}
-        }
-
-        // stickies: same rules, per board
-        if (remote.stickies && remote.stickies.v) {
-            [1, 2, 3].forEach(function (i) {
-                const localArr = readStickies(i);
-                const remoteArr = Array.isArray(remote.stickies.v[String(i)]) ? remote.stickies.v[String(i)] : [];
-                if (!remoteArr.length && !localArr.length) return;
-                const union = mergeLists(localArr, remoteArr, Number(localTs.stickies) || 0, remoteTs('stickies'), function (l, r) { return r; });
-                lsSet('studyStickies_' + i, JSON.stringify(union));
-                if (i === 1) lsSet('studyStickies', JSON.stringify(union));
-                if (i === currentBoardIndex) savedStickies = union;
-            });
-            try { renderStickies(); } catch (e) {}
-        }
-
-        // interface settings: the cloud wins on a device that never chose for itself
-        if (remote.prefs && remote.prefs.v) {
-            const locP = Number(localTs.prefs) || 0;
-            const remP = remoteTs('prefs');
-            if (!locP || remP > locP) applyPrefs(remote.prefs.v, remP || ts);
-        }
-
-        // canvas: take the cloud copy only when this device has none,
-        // or when we can prove the cloud one is newer
-        for (let i = 1; i <= 3; i++) {
-            const doc = await db.collection(CANVAS_COL).doc(String(i)).get({ source: 'server' }).catch(function () { return null; });
-            if (!doc || !doc.exists) continue;
-            const d = doc.data() || {};
-            const rts = Number(d.ts) || 0;
-            const lts = Number(localTs['canvas' + i]) || 0;
-            const localCanvas = lsGet('studyCanvas_' + i);
-            if (!localCanvas || (lts > 0 && rts > lts)) applyCanvas(i, d.v, rts);
-        }
-
-        // gallery + images: same deletion-aware rules as the lists above
-        const gsnap = await db.collection(GALLERY_COL).get({ source: 'server' }).catch(function () { return null; });
-        if (gsnap) {
-            const cloudBoards = [];
-            let newest = 0;
-            gsnap.forEach(function (doc) {
-                const d = doc.data() || {};
-                const dt = Number(d.ts) || 0;
-                newest = Math.max(newest, dt);
-                knownGallery[String(doc.id)] = dt;
-                appliedTs['gallery:' + doc.id] = dt;
-                if (d.v) cloudBoards.push(d.v);
-            });
-            const merged = mergeLists(savedBoards, cloudBoards, Number(localTs.gallery) || 0, newest, function (l, r) {
-                return (Number(r.ts) || 0) > (Number(l.ts) || 0) ? r : l;
-            });
-            merged.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
-            while (merged.length > 12) merged.pop();
-            if (JSON.stringify(merged) !== JSON.stringify(savedBoards)) {
-                savedBoards = merged;
-                lsSet('savedBoards', JSON.stringify(savedBoards));
-                try { renderGallery(); } catch (e) {}
-            }
-        }
-        const isnap = await db.collection(IMAGES_COL).get({ source: 'server' }).catch(function () { return null; });
-        if (isnap) {
-            const cloudImages = [];
-            let newest = 0;
-            isnap.forEach(function (doc) {
-                const d = doc.data() || {};
-                const dt = Number(d.ts) || 0;
-                newest = Math.max(newest, dt);
-                knownImages[String(doc.id)] = dt;
-                appliedTs['image:' + doc.id] = dt;
-                if (d.v) cloudImages.push(d.v);
-            });
-            const merged = mergeLists(savedImages, cloudImages, Number(localTs.images) || 0, newest, function (l, r) {
-                return (Number(r.ts) || 0) > (Number(l.ts) || 0) ? r : l;
-            });
-            while (merged.length > 20) merged.pop();
-            if (JSON.stringify(merged) !== JSON.stringify(savedImages)) {
-                savedImages = merged;
-                lsSet('studyImages', JSON.stringify(savedImages));
-                try { renderImageLibrary(); } catch (e) {}
-            }
-        }
-
-        // keep a copy of what the merge started from, in the cloud, before anything is overwritten
-        savePreMergeBackup();
-
-        // push the result back up
-        await pushAll(ts);
-    }
-
-    function savePreMergeBackup() {
-        try {
-            const payload = {
-                tasks: tasks, stats: studyStats, prefs: valueOf('prefs'),
-                stickies: { '1': readStickies(1), '2': readStickies(2), '3': readStickies(3) },
-                ts: nowTs(), device: deviceLabel()
-            };
-            if (JSON.stringify(payload).length > 700000) return;
-            db.collection(MAIN_COL).doc(BACKUP_DOC).set(payload, { merge: true }).catch(function () {});
-        } catch (e) {}
-    }
-
-    function deviceLabel() {
-        try { return (navigator.userAgent || '').slice(0, 120); } catch (e) { return 'device'; }
     }
 
     /* ---------- boot ---------- */
@@ -3168,7 +3290,7 @@ window.StudySync = (function () {
         const signIn = (firebase.auth)
             ? Promise.resolve().then(function () { return firebase.auth().signInAnonymously(); })
                 .then(function (cred) { uid = cred && cred.user ? cred.user.uid : null; })
-                .catch(function () { /* anonymous sign-in not enabled: try the rules as they are */ })
+                .catch(function () {})
             : Promise.resolve();
         return Promise.all([persist, signIn]).then(function () { return !!db; }).catch(function () { return !!db; });
     }
@@ -3176,35 +3298,34 @@ window.StudySync = (function () {
     async function boot() {
         if (started) return;
         started = true;
+        try { if (typeof stampTaskUpdates === 'function') stampTaskUpdates(); } catch (e) {}
         setMode(navigator.onLine ? 'syncing' : 'offline');
 
         const ok = await initFirebase();
         if (!ok) { setMode('offline'); return; }
 
-        let remote = null, reachable = false;
+        let snap = null, reachable = false;
         try {
-            const snap = await db.collection(MAIN_COL).doc(MAIN_DOC).get({ source: 'server' });
+            snap = await db.collection(MAIN_COL).doc(MAIN_DOC).get({ source: 'server' });
             reachable = true;
-            remote = (snap && snap.exists) ? (snap.data() || {}) : null;
         } catch (e) {
-            if (isPermErr(e)) { setMode('error'); }
+            if (isPermErr(e)) setMode('error');
             else setMode(navigator.onLine ? 'syncing' : 'offline');
         }
 
         const force = lsGet(FORCE_KEY) === '1';
-        try {
-            if (force) {
-                lsSet(FORCE_KEY, '');
-                await pushAll(nowTs());
-            } else if (reachable && !remote) {
-                if (hasLocalData()) await pushAll(nowTs());
-            } else if (reachable && remote && !hasLocalData()) {
-                await adoptRemote(remote);
-            } else if (reachable && remote) {
-                await mergeWithRemote(remote);
+        if (force) { lsSet(FORCE_KEY, ''); clearSent(); }
+
+        if (reachable) {
+            if (snap && snap.exists) {
+                // the cloud already has data: read it before writing anything
+                pullMain(snap.data() || {});
+                await pullCollections();
+            } else {
+                // empty cloud: this device is the source of truth for the first upload
+                clearSent();
             }
-        } catch (e) {
-            if (isPermErr(e)) setMode('error');
+            await flush();
         }
 
         attachListeners();
@@ -3212,22 +3333,59 @@ window.StudySync = (function () {
         updateModeFromQueue();
     }
 
-    /* ---------- app lifecycle ---------- */
-    function onVisible() {
-        if (!document.hidden) { updateModeFromQueue(); if (Object.keys(dirtySet).length) flush(); }
-        else { if (Object.keys(dirtySet).length) flush(); }
+    /* ---------- manual "sync now" ---------- */
+    async function pullNow() {
+        if (!db) { setMode('offline'); return 'setup'; }
+        if (!navigator.onLine) { setMode('offline'); return 'offline'; }
+        setMode('syncing');
+        try {
+            // read the cloud first, merge it into this device, then send only what is new here
+            const snap = await db.collection(MAIN_COL).doc(MAIN_DOC).get({ source: 'server' });
+            if (snap && snap.exists) {
+                pullMain(snap.data() || {});
+                await pullCollections();
+                await flush();
+            } else {
+                clearSent();
+                await flush();
+            }
+            attachListeners();
+            firstSyncDone = true;
+            setMode('synced');
+            return 'ok';
+        } catch (e) {
+            const setup = isPermErr(e);
+            setMode(setup ? 'error' : 'offline');
+            return setup ? 'setup' : 'failed';
+        }
     }
-    window.addEventListener('online', function () { setMode('syncing'); flush(); updateModeFromQueue(); });
+
+    const NOW_MSG = { ok: 'sync.nowDone', offline: 'sync.nowOffline', setup: 'sync.nowSetup', failed: 'sync.nowFail' };
+
+    window.syncNow = function (btn) {
+        if (btn) btn.disabled = true;
+        pullNow().then(function (result) {
+            if (btn) btn.disabled = false;
+            if (typeof showToast === 'function') showToast(t(NOW_MSG[result] || 'sync.nowFail'));
+        });
+    };
+
+    /* ---------- app lifecycle ---------- */
+    // coming back after being offline (or after the tab was asleep): read the cloud
+    // first, merge it in, and only then send what this device changed
+    window.addEventListener('online', function () { setMode('syncing'); pullNow(); });
     window.addEventListener('offline', function () { setMode('offline'); });
-    document.addEventListener('visibilitychange', onVisible);
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { if (Object.keys(dirtySet).length) flush(); }
+        else if (Object.keys(dirtySet).length) pullNow();
+    });
     window.addEventListener('pagehide', function () { if (Object.keys(dirtySet).length) flush(); });
 
-    // a remote task list held back while a timer runs is applied as soon as it stops
     setInterval(function () {
         if (pendingRemote.tasks && !timerRunning()) {
             const held = pendingRemote.tasks;
             pendingRemote.tasks = null;
-            applyTasks(held.value, held.ts);
+            pullMain(held.data);
         }
     }, 5000);
 
@@ -3236,9 +3394,12 @@ window.StudySync = (function () {
 
     return {
         dirty: dirty,
+        noteDelete: noteDelete,
+        clearDelete: clearDelete,
         state: function () { return mode; },
         flush: flush,
         forcePush: function () { lsSet(FORCE_KEY, '1'); },
-        pushAll: pushAll
+        pullNow: pullNow,
+        version: function () { return APP_VERSION; }
     };
 })();
