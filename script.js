@@ -14,7 +14,7 @@ const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const I18N = {
     en: {
         'page.title': 'Study Workspace | Flow State',
-        'nav.tasks': 'Tasks', 'nav.calendar': 'Calendar', 'nav.board': 'Board', 'nav.stats': 'Stats',
+        'nav.tasks': 'Tasks', 'nav.calendar': 'Calendar', 'nav.board': 'Board', 'nav.stats': 'Stats', 'nav.today': 'Today',
         'nav.mode': '⚙️ Mode', 'nav.modeTitle': 'Change Device Mode',
         'nav.darkMode': 'Dark Mode', 'nav.lightMode': 'Light Mode', 'nav.langTitle': 'Switch language',
         'device.title': 'Welcome to Workspace 🚀',
@@ -51,6 +51,8 @@ const I18N = {
         'stats.streak': 'Current Streak 🔥', 'stats.streakBtn': '+1 Day', 'stats.best': 'Best Streak',
         'stats.lastStudied': 'Last studied:', 'stats.chart': 'Weekly Focus Chart (Time Studied)',
         'stats.subjectTitle': 'Hours by Subject',
+        'stats.focusSection': 'Focus time',
+        'stats.consistencySection': 'Consistency',
         'stats.thisWeek': 'This week', 'stats.allTime': 'All time',
         'stats.leastWeek': 'Least studied this week: {subject} ({time}). Give it a slot?',
         'stats.leastAll': 'Least studied so far: {subject} ({time}). Give it a slot?',
@@ -95,11 +97,41 @@ const I18N = {
         'toast.imageSaved': 'Image Saved! 🚀',
         'toast.shareUnsupported': 'Direct sharing not supported here. Use Save to Device!',
         'toast.timerStarted': 'Timer running: {name} ⏱️',
-        'toast.timerStopped': 'Saved {time} on: {name} ⏱️'
+        'toast.timerStopped': 'Saved {time} on: {name} ⏱️',
+        'today.title': 'Today',
+        'today.studied': 'Studied today',
+        'today.focus': 'Focus timer',
+        'today.start': 'Start', 'today.startTitle': 'Start the focus timer on this task',
+        'today.inTimer': 'In timer', 'today.inTimerTitle': 'This task is running in the focus timer',
+        'today.pause': 'Pause', 'today.pauseTitle': 'Pause and save the time',
+        'today.resume': 'Resume', 'today.resumeTitle': 'Resume this task timer',
+        'today.finish': 'Finish', 'today.finishTitle': 'Mark done and save the time',
+        'today.hide': 'Hide timer',
+        'today.addTime': 'Add time', 'today.addTimeTitle': 'Log time you spent without the timer',
+        'today.manualPlaceholder': '1:30', 'today.manualHint': 'h:mm or minutes',
+        'today.manualSave': 'Save', 'today.manualCancel': 'Cancel',
+        'today.errEmpty': 'Type the time first ✍️',
+        'today.errZero': 'That is zero — nothing to save',
+        'today.errFormat': 'Use 1:30 for an hour and a half, or 45 for minutes',
+        'today.errMinutes': 'Minutes must be under 60',
+        'today.errMax': '12 hours at most in one go',
+        'toast.manualSaved': 'Added {time} to: {name} ✅',
+        'today.addSubjectTitle': 'Log time for this subject',
+        'toast.manualSavedSubject': 'Added {time} to {subject} ✅',
+        'today.totalTime': 'Total time on this task',
+        'today.save': 'Save',
+        'today.done': 'Done',
+        'today.saveTitle': 'Mark this task done and save its time',
+        'today.undoTitle': 'Mark as not done',
+        'today.emptyTitle': 'Nothing on today',
+        'today.emptyBody': 'Drag a task onto today in the Calendar, or add one on the Tasks page, and it shows up here.',
+        'toast.todaySaved': 'Saved {time} on: {name} ✅',
+        'toast.todayDone': 'Done: {name} ✅',
+        'toast.todayReopened': 'Back to open: {name}'
     },
     ar: {
         'page.title': 'مساحة المذاكرة | تركيز كامل',
-        'nav.tasks': 'المهام', 'nav.calendar': 'التقويم', 'nav.board': 'اللوحة', 'nav.stats': 'الإحصائيات',
+        'nav.tasks': 'المهام', 'nav.calendar': 'التقويم', 'nav.board': 'اللوحة', 'nav.stats': 'الإحصائيات', 'nav.today': 'النهاردة',
         'nav.mode': '⚙️ الوضع', 'nav.modeTitle': 'تغيير وضع الجهاز',
         'nav.darkMode': 'الوضع الليلي', 'nav.lightMode': 'الوضع النهاري', 'nav.langTitle': 'تغيير اللغة',
         'device.title': 'أهلاً بيكي في مساحتك 🚀',
@@ -136,6 +168,8 @@ const I18N = {
         'stats.streak': 'أيام متتالية 🔥', 'stats.streakBtn': '+١ يوم', 'stats.best': 'أطول سلسلة',
         'stats.lastStudied': 'آخر مذاكرة:', 'stats.chart': 'توزيع وقت المذاكرة الأسبوعي',
         'stats.subjectTitle': 'ساعات كل مادة',
+        'stats.focusSection': 'وقت التركيز',
+        'stats.consistencySection': 'الاستمرارية',
         'stats.thisWeek': 'الأسبوع ده', 'stats.allTime': 'من الأول',
         'stats.leastWeek': 'أقل مادة ذاكرتيها الأسبوع ده: {subject} ({time}). تحطي ليها وقت؟',
         'stats.leastAll': 'أقل مادة ذاكرتيها لحد دلوقتي: {subject} ({time}). تحطي ليها وقت؟',
@@ -180,7 +214,37 @@ const I18N = {
         'toast.imageSaved': 'الصورة اتحفظت 🚀',
         'toast.shareUnsupported': 'المشاركة المباشرة مش متاحة هنا. نزّليها على الجهاز!',
         'toast.timerStarted': 'المؤقت شغال على: {name} ⏱️',
-        'toast.timerStopped': 'اتسجل {time} على: {name} ⏱️'
+        'toast.timerStopped': 'اتسجل {time} على: {name} ⏱️',
+        'today.title': 'النهاردة',
+        'today.studied': 'ذاكرتي النهاردة',
+        'today.focus': 'مؤقت التركيز',
+        'today.start': 'ابدأ', 'today.startTitle': 'شغّلي المؤقت على المهمة دي',
+        'today.inTimer': 'في المؤقت', 'today.inTimerTitle': 'المهمة دي شغالة في المؤقت',
+        'today.pause': 'وقفي', 'today.pauseTitle': 'وقفي واحفظي الوقت',
+        'today.resume': 'كمّلي', 'today.resumeTitle': 'كمّلي مؤقت المهمة دي',
+        'today.finish': 'خلصت', 'today.finishTitle': 'خلّصيها واحفظي الوقت',
+        'today.hide': 'إخفاء المؤقت',
+        'today.addTime': 'ضيفي وقت', 'today.addTimeTitle': 'سجّلي وقت من غير المؤقت',
+        'today.manualPlaceholder': '١:٣٠', 'today.manualHint': 'س:د أو دقايق',
+        'today.manualSave': 'احفظي', 'today.manualCancel': 'إلغاء',
+        'today.errEmpty': 'اكتبي الوقت الأول ✍️',
+        'today.errZero': 'ده صفر — مفيش حاجة تتسجل',
+        'today.errFormat': 'اكتبي ١:٣٠ لساعة ونص، أو ٤٥ للدقايق',
+        'today.errMinutes': 'الدقايق لازم تكون أقل من ٦٠',
+        'today.errMax': '١٢ ساعة كتير في مرة واحدة',
+        'toast.manualSaved': 'اتضاف {time} على: {name} ✅',
+        'today.addSubjectTitle': 'سجّلي وقت للمادة دي',
+        'toast.manualSavedSubject': 'اتضاف {time} على {subject} ✅',
+        'today.totalTime': 'إجمالي الوقت على المهمة',
+        'today.save': 'احفظي',
+        'today.done': 'تمت',
+        'today.saveTitle': 'خلّصي المهمة دي واحفظي وقتها',
+        'today.undoTitle': 'رجّعيها مش مكتملة',
+        'today.emptyTitle': 'مفيش حاجة على النهاردة',
+        'today.emptyBody': 'اسحبي مهمة على النهاردة في التقويم، أو ضيفي واحدة من صفحة المهام، وهتلاقيها هنا.',
+        'toast.todaySaved': 'اتسجل {time} على: {name} ✅',
+        'toast.todayDone': 'خلصت: {name} ✅',
+        'toast.todayReopened': 'رجعت مفتوحة: {name}'
     }
 };
 
@@ -356,12 +420,13 @@ function showUndoToast(message, onUndo, ms) {
 function switchTab(viewId) {
     if (viewId !== 'view3' && sel.active) stampSelection();
     document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
     document.getElementById(viewId).classList.add('active');
     document.getElementById('btn-' + viewId).classList.add('active');
     
     if(viewId === 'view3') setTimeout(() => { resizeCanvas(); loadCanvas(); }, 50); 
     if(viewId === 'view4') renderDashboard(); 
+    if(viewId === 'view5') renderToday(); 
 }
 
 function exportData() {
@@ -538,6 +603,7 @@ function renderTasks() {
         container.appendChild(div);
     });
     updateProgress();
+    renderToday();
 }
 
 function setupMouseDragZones() {
@@ -1600,12 +1666,13 @@ function normalizeTasks() {
         task.commitSec = Number(task.commitSec) > 0 ? Math.min(Number(task.commitSec), task.timeSec) : 0;
         task.timerRunning = !!task.timerRunning;
         task.lastTick = task.timerRunning ? (Number(task.lastTick) || Date.now()) : null;
+        task.sessionStart = task.timerRunning ? (Number(task.sessionStart) || task.lastTick || Date.now()) : null;
         return task;
     });
     const running = tasks.filter(t => t.timerRunning);
     if (running.length > 1) {
         running.sort((a, b) => (Number(b.lastTick) || 0) - (Number(a.lastTick) || 0));
-        running.slice(1).forEach(t => { t.timerRunning = false; t.lastTick = null; });
+        running.slice(1).forEach(t => { t.timerRunning = false; t.lastTick = null; t.sessionStart = null; });
     }
     // write the upgraded shape back so backups taken later carry the new fields
     if (JSON.stringify(tasks) !== before) {
@@ -1658,11 +1725,12 @@ function taskTimerTick() {
     });
     if (running) {
         saveTasksToStorage();
-        updateTaskTimerUI(running.id);
+        updateTaskTimerUI(running.id, true);
         if (document.getElementById('view4').classList.contains('active')) renderDashboard();
     } else {
         clearInterval(taskTimerInterval);
         taskTimerInterval = null;
+        stopTimerUiTick();
     }
 }
 
@@ -1671,11 +1739,42 @@ function ensureTaskTimerTick() {
     taskTimerInterval = setInterval(taskTimerTick, 1000);
 }
 
-function updateTaskTimerUI(id) {
+/* the stored seconds move once a second; the numbers on screen move four
+   times a second so they never look stuck (display only, nothing is saved) */
+let timerUiInterval = null;
+function ensureTimerUiTick() {
+    if (timerUiInterval) return;
+    timerUiInterval = setInterval(() => {
+        const running = tasks.find(t => t.timerRunning);
+        if (running) updateTaskTimerUI(running.id, false);
+        if (panelTaskId && (!running || panelTaskId !== running.id)) updateTaskTimerUI(panelTaskId, false);
+    }, 250);
+}
+function stopTimerUiTick() { clearInterval(timerUiInterval); timerUiInterval = null; }
+
+function updateTaskTimerUI(id, animate) {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
     const el = document.getElementById('timer-' + id);
     if (el) el.innerText = fmtTaskTimer(task.timeSec);
+    const liveSec = liveTaskSec(task);
+    const todayEl = document.getElementById('today-timer-' + id);
+    if (todayEl) {
+        todayEl.innerText = '⏱ ' + fmtTaskTimer(liveSec);
+        todayEl.hidden = !(liveSec >= 1);
+    }
+    if (panelTaskId === id) {
+        const panelTime = document.getElementById('tp-time');
+        if (panelTime) {
+            panelTime.innerText = fmtTaskTimer(liveSec);
+            if (task.timerRunning && animate) {
+                panelTime.classList.remove('tick');
+                void panelTime.offsetWidth; // restart the gentle tick
+                panelTime.classList.add('tick');
+            }
+        }
+    }
+    updateTodayTotal();
 }
 
 function startTaskTimer(id) {
@@ -1687,9 +1786,11 @@ function startTaskTimer(id) {
     if (task.timerRunning) return;
     task.timerRunning = true;
     task.lastTick = Date.now();
+    task.sessionStart = task.lastTick;
     saveTasksToStorage();
     renderTasks();
     ensureTaskTimerTick();
+    ensureTimerUiTick();
     showToast(t('toast.timerStarted', { name: task.name }));
 }
 
@@ -1702,6 +1803,7 @@ function stopTaskTimer(id, opts) {
     if (delta > 0 && delta <= 300) task.timeSec = (Number(task.timeSec) || 0) + delta;
     task.timerRunning = false;
     task.lastTick = null;
+    task.sessionStart = null;
     commitTaskTime(task);
     saveTasksToStorage();
     if (!opts.noRender) renderTasks();
@@ -1825,6 +1927,8 @@ function applyLanguage() {
     renderGallery();
     renderDashboard();
     renderImageLibrary();
+    renderToday();
+    syncNavHeight();
 }
 
 function setLanguage(lang) {
@@ -1861,3 +1965,402 @@ window.addEventListener('pagehide', checkpointTaskTimers);
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') checkpointTaskTimers();
 });
+
+// ==================================================================
+// Added: "Today" page (fifth tab)
+// Today's column of the calendar, grouped by subject. Each row has a
+// Start button that opens ONE sticky focus timer at the top of the page;
+// the timer and the done state are the same per-task timer and the same
+// `tasks` array the Calendar/Tasks pages use, so everything stays in sync.
+// ==================================================================
+
+const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+function todayKey() { return DAY_KEYS[new Date().getDay()]; }
+
+function todayDateLabel() {
+    try {
+        return new Date().toLocaleDateString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' });
+    } catch (e) { return ''; }
+}
+
+/* the sticky panel sits just under the sticky nav, whatever its height is */
+function syncNavHeight() {
+    const nav = document.querySelector('nav.glass-nav');
+    if (!nav) return;
+    document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+}
+window.addEventListener('resize', syncNavHeight);
+
+/* Seconds studied today: what is already committed to the dashboard plus the
+   part of a running timer that has not been committed yet, so the line moves
+   while a timer runs without the dashboard ever counting it twice. */
+function todayStudiedSec() {
+    let total = Number(studyStats.daily && studyStats.daily[new Date().getDay()]) || 0;
+    tasks.forEach(t => {
+        if (!t.timerRunning) return;
+        const uncommitted = (Number(t.timeSec) || 0) - (Number(t.commitSec) || 0);
+        if (uncommitted > 0) total += uncommitted;
+    });
+    return total;
+}
+
+/* what the timer shows right now: the stored seconds plus the part of the
+   current second that the next tick has not added yet, so the number starts
+   moving the moment Start is pressed instead of sitting on 0:00 */
+function liveTaskSec(task) {
+    let sec = Number(task.timeSec) || 0;
+    if (task && task.timerRunning) {
+        const delta = (Date.now() - (Number(task.lastTick) || Date.now())) / 1000;
+        if (delta > 0 && delta <= 5) sec += delta;
+    }
+    return sec;
+}
+
+function updateTodayTotal() {
+    const el = document.getElementById('today-total');
+    if (!el) return;
+    const text = fmtDur(todayStudiedSec());
+    if (text === el.innerText) return;
+    el.innerText = text;
+    const pill = el.closest('.today-total-pill');
+    if (pill) {
+        pill.classList.remove('bump');
+        void pill.offsetWidth; // restart the little pop
+        pill.classList.add('bump');
+        setTimeout(() => pill.classList.remove('bump'), 380);
+    }
+}
+
+/* ---------- the single focus timer panel ---------- */
+
+let panelTaskId = null;
+
+function panelTask() {
+    if (!panelTaskId) return null;
+    return tasks.find(t => t.id === panelTaskId) || null;
+}
+
+function renderTodayPanel() {
+    const panel = document.getElementById('today-timer-panel');
+    if (!panel) return;
+    // a running timer always owns the panel, even after a reload
+    const running = tasks.find(t => t.timerRunning);
+    if (running) panelTaskId = running.id;
+    const task = panelTask();
+    if (!task) {
+        panelTaskId = null;
+        panel.hidden = true;
+        return;
+    }
+    const subject = SUBJECTS.indexOf(task.subject) >= 0 ? task.subject : 'other';
+    const isRunning = !!task.timerRunning;
+    panel.hidden = false;
+    panel.dataset.subject = subject;
+    panel.classList.toggle('running', isRunning);
+    const dot = document.getElementById('tp-dot');
+    if (dot) dot.style.background = SUBJECT_COLORS[subject];
+    const name = document.getElementById('tp-name');
+    if (name) name.innerText = task.name;
+    const time = document.getElementById('tp-time');
+    if (time) time.innerText = fmtTaskTimer(liveTaskSec(task));
+    const toggle = document.getElementById('tp-toggle');
+    if (toggle) {
+        toggle.innerText = isRunning ? t('today.pause') : t('today.resume');
+        toggle.classList.toggle('running', isRunning);
+        toggle.title = isRunning ? t('today.pauseTitle') : t('today.resumeTitle');
+    }
+    const finish = document.getElementById('tp-finish');
+    if (finish) {
+        finish.disabled = !!task.checked;
+        finish.title = t('today.finishTitle');
+    }
+    const hide = document.getElementById('tp-hide');
+    if (hide) hide.hidden = isRunning; // never hide a running timer
+}
+
+/* ▶ on a row: pin the panel to that task and run its timer */
+function startPanelTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    panelTaskId = id;
+    if (!task.timerRunning) startTaskTimer(id); // also stops any other running task
+    else renderTasks();
+    renderTodayPanel();
+}
+
+function togglePanelTimer() {
+    const task = panelTask();
+    if (!task) return;
+    if (task.timerRunning) stopTaskTimer(task.id); // pause = stop + save
+    else startTaskTimer(task.id);
+    renderTodayPanel();
+}
+
+function finishPanelTimer() {
+    const task = panelTask();
+    if (!task) return;
+    finishTodayTask(task.id); // marks done and commits the rest once
+    panelTaskId = null;
+    renderTodayPanel();
+}
+
+function hidePanel() {
+    const task = panelTask();
+    if (task && task.timerRunning) return; // a running timer keeps the panel
+    panelTaskId = null;
+    renderTodayPanel();
+}
+
+/* ---------- the list ---------- */
+
+function todayTaskRow(task) {
+    const done = !!task.checked;
+    const isPanelTask = panelTaskId === task.id;
+    const inTimer = isPanelTask && task.timerRunning;
+    const id = escapeHtml(task.id);
+    const startLabel = inTimer ? t('today.inTimer') : t('today.start');
+    const startTitle = inTimer ? t('today.inTimerTitle') : t('today.startTitle');
+    const doneTitle = done ? t('today.undoTitle') : t('today.saveTitle');
+    const liveSec = liveTaskSec(task);
+    const hasTime = liveSec >= 1;
+    return `
+        <div class="today-row${inTimer ? ' running' : ''}${done ? ' done' : ''}" data-task-id="${id}">
+            <div class="today-main">
+                <span class="today-name">${escapeHtml(task.name)}</span>
+                <span class="today-accum" id="today-timer-${id}"${hasTime ? '' : ' hidden'}>⏱ ${fmtTaskTimer(liveSec)}</span>
+            </div>
+            <div class="today-actions">
+                <button type="button" class="today-add-btn" onclick="openManualEntry('${id}', 'row')" title="${escapeHtml(t('today.addTimeTitle'))}" aria-label="${escapeHtml(t('today.addTimeTitle'))}">＋</button>
+                <button type="button" class="today-done-btn${done ? ' done' : ''}" onclick="finishTodayTask('${id}')" title="${escapeHtml(doneTitle)}" aria-label="${escapeHtml(doneTitle)}">
+                    <span class="td-icon">✓</span>
+                </button>
+                ${inTimer
+                    ? `<span class="today-start-btn active" role="status" title="${escapeHtml(startTitle)}"><span class="ts-icon">▶</span><span class="ts-label">${escapeHtml(startLabel)}</span></span>`
+                    : `<button type="button" class="today-start-btn" onclick="startPanelTask('${id}')" title="${escapeHtml(startTitle)}"><span class="ts-icon">▶</span><span class="ts-label">${escapeHtml(startLabel)}</span></button>`}
+            </div>
+        </div>`;
+}
+
+function renderToday() {
+    const list = document.getElementById('today-list');
+    if (!list) return;
+    const dateEl = document.getElementById('today-date');
+    if (dateEl) dateEl.innerText = todayDateLabel();
+
+    const key = todayKey();
+    const todays = tasks.filter(task => task && task.location === key);
+    list.innerHTML = '';
+    manualOpenFor = null; // the rows (and any inline entry under them) are rebuilt
+
+    if (!todays.length) {
+        const empty = document.createElement('div');
+        empty.className = 'today-empty';
+        empty.innerHTML = `
+            <div class="today-empty-icon">🌤️</div>
+            <h3>${escapeHtml(t('today.emptyTitle'))}</h3>
+            <p>${escapeHtml(t('today.emptyBody'))}</p>`;
+        list.appendChild(empty);
+        updateTodayTotal();
+        renderTodayPanel();
+        return;
+    }
+
+    SUBJECTS.forEach(subject => {
+        const group = todays.filter(task => (SUBJECTS.indexOf(task.subject) >= 0 ? task.subject : 'other') === subject);
+        if (!group.length) return;
+        group.sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0));
+        const doneCount = group.filter(task => task.checked).length;
+        const groupSec = group.reduce((sum, task) => sum + (Number(task.timeSec) || 0), 0);
+
+        const card = document.createElement('div');
+        card.className = 'today-group';
+        card.dataset.subject = subject;
+        card.innerHTML = `
+            <div class="today-group-head">
+                <span class="today-group-name"><span class="subject-dot" style="background:${SUBJECT_COLORS[subject]}"></span><span class="today-group-label">${escapeHtml(t('subject.' + subject))}</span><button type="button" class="today-group-add" onclick="openSubjectManual('${subject}')" title="${escapeHtml(t('today.addSubjectTitle'))}" aria-label="${escapeHtml(t('today.addSubjectTitle'))}">＋</button></span>
+                <span class="today-group-meta"><span class="today-ratio" dir="ltr">${L(doneCount)}/${L(group.length)}</span> · <bdi>${fmtDur(groupSec)}</bdi></span>
+            </div>
+            <div class="today-group-rows">${group.map(todayTaskRow).join('')}</div>`;
+        list.appendChild(card);
+    });
+    updateTodayTotal();
+    renderTodayPanel();
+}
+
+/* ✓ on the Today page: marks the task done exactly like the checkbox on the
+   Tasks page, and commits whatever time is still uncommitted once. */
+function finishTodayTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    if (task.checked) {
+        task.checked = false;
+        saveTasksToStorage();
+        renderTasks();
+        showToast(t('toast.todayReopened', { name: task.name }));
+        return;
+    }
+    const before = Number(task.commitSec) || 0;
+    if (task.timerRunning) stopTaskTimer(id, { silent: true });
+    commitTaskTime(task); // no-op when the running timer already committed everything
+    const saved = (Number(task.commitSec) || 0) - before;
+    task.checked = true;
+    task.sessionStart = null;
+    saveTasksToStorage();
+    renderTasks();
+    showToast(saved > 0
+        ? t('toast.todaySaved', { name: task.name, time: fmtDur(saved) })
+        : t('toast.todayDone', { name: task.name }));
+}
+
+
+/* ==================================================================
+   Manual time entry — log time she spent away from the timer.
+   Same accounting as the timer: the seconds are added to the task and
+   commitTaskTime() pushes only what is still uncommitted to stats.
+   ================================================================== */
+
+let manualOpenFor = null;
+
+/* "1:30", "45", or Arabic-Indic digits. Returns {seconds} or {error}. */
+function parseManualInput(raw) {
+    const s = String(raw == null ? '' : raw)
+        .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))   // ٠-٩
+        .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))   // ۰-۹
+        .replace(/[\s\u200f\u200e]/g, '')
+        .trim();
+    if (!s) return { error: 'today.errEmpty' };
+    let h = 0, m = 0;
+    if (s.indexOf(':') >= 0) {
+        const parts = s.split(':');
+        if (parts.length !== 2 || !/^\d*$/.test(parts[0]) || !/^\d*$/.test(parts[1])) return { error: 'today.errFormat' };
+        h = parseInt(parts[0] || '0', 10);
+        m = parseInt(parts[1] || '0', 10);
+        if (isNaN(h) || isNaN(m)) return { error: 'today.errFormat' };
+        if (m >= 60) return { error: 'today.errMinutes' };
+    } else if (/^\d+$/.test(s)) {
+        m = parseInt(s, 10);
+    } else {
+        return { error: 'today.errFormat' };
+    }
+    const seconds = h * 3600 + m * 60;
+    if (seconds <= 0) return { error: 'today.errZero' };
+    if (seconds > 12 * 3600) return { error: 'today.errMax' };
+    return { seconds: seconds };
+}
+
+/* kind 'task' -> {kind, id}   |   kind 'subject' -> {kind, subject} */
+function manualEntryHtml(opts) {
+    const isSubject = opts.kind === 'subject';
+    const attrs = isSubject
+        ? `data-kind="subject" data-subject="${escapeHtml(opts.subject)}"`
+        : `data-kind="task" data-task-id="${escapeHtml(opts.id)}"`;
+    return `
+        <div class="today-manual${isSubject ? ' subject-manual' : ''}" id="today-manual" ${attrs}>
+            ${isSubject ? '' : `<span class="tm-title">${escapeHtml(t('today.addTime'))}</span>`}
+            <input type="text" class="tm-input" id="tm-input" inputmode="numeric" autocomplete="off" enterkeyhint="done"
+                   placeholder="${escapeHtml(t('today.manualPlaceholder'))}"
+                   aria-label="${escapeHtml(isSubject ? t('today.addSubjectTitle') : t('today.addTimeTitle'))}"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();saveManualEntry();}else if(event.key==='Escape'){closeManualEntry();}">
+            ${isSubject ? '' : `<span class="tm-hint">${escapeHtml(t('today.manualHint'))}</span>`}
+            <button type="button" class="tm-btn tm-save" onclick="saveManualEntry()" aria-label="${escapeHtml(t('today.manualSave'))}">${isSubject ? '✓' : escapeHtml(t('today.manualSave'))}</button>
+            <button type="button" class="tm-btn tm-cancel" onclick="closeManualEntry()" aria-label="${escapeHtml(t('today.manualCancel'))}">✕</button>
+            <span class="tm-error" id="tm-error" role="alert"></span>
+        </div>`;
+}
+
+/* where: 'row' (under the task) or 'panel' (inside the focus timer) */
+function openManualEntry(id, where) {
+    closeManualEntry();
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    const host = where === 'panel'
+        ? document.getElementById('today-timer-panel')
+        : document.querySelector('.today-row[data-task-id="' + id + '"]');
+    if (!host) return;
+    manualOpenFor = id;
+    host.classList.add('manual-open');
+    const holder = document.createElement('div');
+    holder.innerHTML = manualEntryHtml({ kind: 'task', id: id });
+    const block = holder.firstElementChild;
+    host.appendChild(block);
+    const input = block.querySelector('.tm-input');
+    if (input) { try { input.focus(); } catch (e) {} }
+}
+
+/* ＋ next to a subject name: log time straight against that subject */
+function openSubjectManual(subject) {
+    closeManualEntry();
+    if (SUBJECTS.indexOf(subject) < 0) return;
+    const card = document.querySelector('.today-group[data-subject="' + subject + '"]');
+    if (!card) return;
+    const head = card.querySelector('.today-group-head');
+    if (!head) return;
+    manualOpenFor = 'subject:' + subject;
+    const holder = document.createElement('div');
+    holder.innerHTML = manualEntryHtml({ kind: 'subject', subject: subject });
+    const block = holder.firstElementChild;
+    // the pill lives inside the header, tinted with the subject's own colour
+    const hex = SUBJECT_COLORS[subject] || '#B5A1D9';
+    const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
+    head.style.setProperty('--subj', hex);
+    head.style.setProperty('--subj-tint', 'rgba(' + rgb + ', 0.16)');
+    head.classList.add('manual-open');
+    head.appendChild(block);
+    const input = block.querySelector('.tm-input');
+    if (input) { try { input.focus(); } catch (e) {} }
+}
+
+function openPanelManual() {
+    if (!panelTaskId) return;
+    openManualEntry(panelTaskId, 'panel');
+}
+
+function closeManualEntry() {
+    const block = document.getElementById('today-manual');
+    if (block) {
+        if (block.parentElement) block.parentElement.classList.remove('manual-open');
+        block.remove();
+    }
+    manualOpenFor = null;
+}
+
+function saveManualEntry() {
+    const block = document.getElementById('today-manual');
+    const input = document.getElementById('tm-input');
+    const err = document.getElementById('tm-error');
+    const result = parseManualInput(input ? input.value : '');
+    if (result.error) {
+        if (err) { err.innerText = t(result.error); err.classList.add('show'); }
+        if (input) {
+            input.classList.remove('shake');
+            void input.offsetWidth;
+            input.classList.add('shake');
+            input.focus();
+        }
+        return;
+    }
+    if (!block) return;
+
+    if (block.dataset.kind === 'subject') {
+        const subject = block.dataset.subject;
+        // straight into the subject breakdown + total, once, with no task invented
+        saveTimeToDashboard(result.seconds, subject, { silent: true });
+        closeManualEntry();
+        renderTasks();
+        showToast(t('toast.manualSavedSubject', { time: fmtDur(result.seconds), subject: t('subject.' + subject) }));
+        return;
+    }
+
+    const task = tasks.find(t => t.id === block.dataset.taskId);
+    if (!task) return;
+    task.timeSec = (Number(task.timeSec) || 0) + result.seconds;
+    commitTaskTime(task); // stats move exactly once, through the same accounting as the timer
+    saveTasksToStorage();
+    closeManualEntry();
+    renderTasks();
+    showToast(t('toast.manualSaved', { time: fmtDur(result.seconds), name: task.name }));
+}
+
+/* kept for the older callers */
+function saveManualTime() { saveManualEntry(); }
