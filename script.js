@@ -2469,7 +2469,7 @@ function saveManualTime() { saveManualEntry(); }
    different things can never overwrite each other, and a device that
    comes back after a while pulls before it pushes.
    ============================================================ */
-const APP_VERSION = '2026-12-30e';   // bump together with the ?v= in index.html
+const APP_VERSION = '2026-12-30f';   // bump together with the ?v= in index.html
 
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBAVrbIyWA_omS79DNWjEpHwrj3ktTsPLg",
@@ -2655,6 +2655,7 @@ window.StudySync = (function () {
     function buildMainPatch(sent, now, pendingDelDone) {
         const next = JSON.parse(JSON.stringify(sent));
         const patch = {};
+        const holdTasks = !!pendingRemote.tasks;   // a pull is waiting on the local timer: do not write tasks
         const wasLegacy = next.legacy !== true;
         const dropLegacyFields = CLOUD_STATE.hasLegacy && CLOUD_STATE.hasItems;
         if (CLOUD_STATE.hasLegacy && !CLOUD_STATE.hasItems) legacyCleanupNeeded = true;
@@ -2670,28 +2671,32 @@ window.StudySync = (function () {
             const h = hashOf(tk);
             if (next.tasks[id] !== h) { tMap[id] = { v: tk, u: Number(tk.updatedAt) || CLOUD_U.tasks[id] || now }; next.tasks[id] = h; JUST_PUSHED[id] = nowTs(); wrote = true; }
         });
+        // deletions are explicit (a tombstone), never inferred from what this device happens to hold
         const del = getDel();
-        Object.keys(next.tasks).forEach(function (id) {
-            if (!seen[id]) { tMap[id] = deleteField(); delete next.tasks[id]; wrote = true; }
-        });
+        const tomb = {};
         Object.keys(del.tasks).forEach(function (id) {
             if (seen[id]) { delete del.tasks[id]; return; }        // it came back: not a deletion any more
             tMap[id] = deleteField();
+            delete next.tasks[id];
+            tomb[id] = del.tasks[id];
             wrote = true;
             pendingDelDone.tasks.push(id);
         });
+        if (Object.keys(tomb).length) patch.deleted = tomb;
         saveDel(del);
         if (dropLegacyFields || (wasLegacy && !CLOUD_STATE.hasLegacy)) {
             // the old whole-list field is gone (or never existed): make sure it stays gone
             tMap.v = deleteField(); tMap.ts = deleteField();
             wrote = true;
         }
-        if (wrote) patch.tasks = tMap;
+        if (holdTasks) { patch.tasks = undefined; delete patch.tasks; wrote = false; }
+        else if (wrote) patch.tasks = tMap;
         const orderKey = order.join('|');
         if (next.order !== orderKey) { patch.order = order; next.order = orderKey; }
 
         // stickies, item by item, board by board
         const sMap = {};
+        const tombSticky = {};
         let sWrote = false;
         [1, 2, 3].forEach(function (b) {
             const arr = readStickies(b);
@@ -2703,18 +2708,17 @@ window.StudySync = (function () {
                 const h = hashOf(n);
                 if ((next.stickies[b] || {})[id] !== h) { board[id] = { v: n, u: Number(n.updatedAt) || CLOUD_U.stickies[id] || now }; next.stickies[b][id] = h; sWrote = true; }
             });
-            Object.keys(next.stickies[b] || {}).forEach(function (id) {
-                if (!ids[id]) { board[id] = deleteField(); delete next.stickies[b][id]; sWrote = true; }
-            });
             Object.keys(del.stickies).forEach(function (id) {
                 if (ids[id]) { delete del.stickies[id]; return; }
-                if ((next.stickies[b] || {})[id] === undefined && !(b === 1)) { /* keep trying on every board once */ }
                 board[id] = deleteField();
+                delete next.stickies[b][id];
+                tombSticky[id] = del.stickies[id];
                 sWrote = true;
                 if (pendingDelDone.stickies.indexOf(id) < 0) pendingDelDone.stickies.push(id);
             });
             if (Object.keys(board).length) sMap[b] = board;
         });
+        if (Object.keys(tombSticky).length) patch.deletedStickies = tombSticky;
         if (dropLegacyFields || (wasLegacy && !CLOUD_STATE.hasLegacy)) { sMap.v = deleteField(); sMap.ts = deleteField(); sWrote = true; }
         if (sWrote) patch.stickies = sMap;
 
@@ -2921,11 +2925,13 @@ window.StudySync = (function () {
         const out = {};
         const fromCloud = {};
         const del = getDel();
+        const tomb = data.deleted || {};
         let changed = false;
         Object.keys(cloud).forEach(function (id) {
             const cell = cloud[id];
             if (!cell || !cell.v) return;
             if (del.tasks[id] !== undefined) return;      // deleted on this device, not uploaded yet
+            if (tomb[id] !== undefined) return;           // deleted on some device: stays deleted
             const local = localById[id];
             if (local) {
                 const localDirty = sent.tasks[id] !== hashOf(local);
@@ -2946,9 +2952,10 @@ window.StudySync = (function () {
         });
         Object.keys(localById).forEach(function (id) {
             if (out[id]) return;
-            if (sent.tasks[id] === undefined) { out[id] = localById[id]; return; }  // created here, never uploaded yet
-            if (JUST_PUSHED[id]) { out[id] = localById[id]; dirtySet.tasks = true; return; } // our own write is still landing
-            changed = true;                                                        // deleted on another device
+            if (tomb[id] !== undefined || del.tasks[id] !== undefined) { changed = true; return; }  // deleted for good
+            // the cloud simply has not heard about it yet (new here, or our own write still landing)
+            out[id] = localById[id];
+            if (sent.tasks[id] !== undefined) dirtySet.tasks = true;
         });
 
         const order = Array.isArray(data.order) ? data.order.map(String) : [];
@@ -2994,10 +3001,11 @@ window.StudySync = (function () {
             const out = [];
             const seen = {};
             const delS = getDel();
+            const tombS = data.deletedStickies || {};
             Object.keys(cloudBoard).forEach(function (id) {
                 const cell = cloudBoard[id];
                 if (!cell || !cell.v) return;
-                if (delS.stickies[id] !== undefined) return;
+                if (delS.stickies[id] !== undefined || tombS[id] !== undefined) return;
                 seen[id] = true;
                 const local = localById[id];
                 const localDirty = local && (sent.stickies[b] || {})[id] !== hashOf(local);
@@ -3013,8 +3021,9 @@ window.StudySync = (function () {
                 if (!n || n.id == null) return;
                 const id = String(n.id);
                 if (seen[id]) return;
-                if ((sent.stickies[b] || {})[id] === undefined) out.push(n);   // new here
-                else changed = true;                                           // deleted elsewhere
+                if (tombS[id] !== undefined || delS.stickies[id] !== undefined) { changed = true; return; }
+                out.push(n);
+                if ((sent.stickies[b] || {})[id] !== undefined) dirtySet.stickies = true;
             });
             const before = hashOf(localArr);
             lsSet('studyStickies_' + b, JSON.stringify(out));
