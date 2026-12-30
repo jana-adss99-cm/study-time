@@ -44,7 +44,7 @@ body { background-color: var(--bg-main); color: var(--text-main); overflow-x: hi
 .bouncy-hover:hover { transform: translateY(-5px) scale(1.02); box-shadow: var(--shadow-md); z-index: 10; }
 .bouncy-hover:active { transform: scale(0.98); }
 
-.toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--text-main); color: var(--bg-main); padding: 14px 35px; border-radius: 50px; font-weight: 800; box-shadow: var(--shadow-md); z-index: 99999; transition: all 0.6s var(--bounce); opacity: 0; font-size: 15px; letter-spacing: 0.5px;}
+.toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--text-main); color: var(--bg-main); padding: 14px 35px; border-radius: 50px; font-weight: 800; box-shadow: var(--shadow-md); z-index: 99999; transition: all 0.6s var(--bounce); opacity: 0; font-size: 15px; letter-spacing: 0.5px; pointer-events: none;}
 .toast.show { top: 30px; opacity: 1; transform: translateX(-50%) scale(1.05); }
 
 nav.glass-nav { background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; transition: background-color 0.4s; }
@@ -267,3 +267,28 @@ body.dark-mode .sticky-note { background: #2A2A35; }
     .chart-container { padding: 15px; }
     .bar-wrapper span { font-size: 11px; }
 }
+/* ---- Added: undo toast, resize bar, image library, dashboard extras ---- */
+.toast-undo-btn { margin-left: 14px; background: var(--lavender-dark); color: #fff; border: none; border-radius: 50px; padding: 6px 16px; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; pointer-events: auto; }
+.toast-undo-btn:hover { background: var(--baby-blue-dark); }
+
+.resize-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: var(--surface); border: 2px solid var(--lavender-dark); border-radius: 50px; padding: 8px 14px; box-shadow: var(--shadow-md); z-index: 5; max-width: calc(100% - 28px); }
+.rz-btn { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border); background: var(--bg-main); color: var(--text-main); font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; }
+.rz-btn:hover { border-color: var(--lavender-dark); color: var(--lavender-dark); }
+.rz-done { background: var(--baby-blue-dark); border-color: var(--baby-blue-dark); color: #fff; }
+.rz-done:hover { background: var(--lavender-dark); border-color: var(--lavender-dark); color: #fff; }
+#resize-slider { accent-color: var(--lavender-dark); width: 130px; max-width: 38vw; height: 6px; cursor: pointer; }
+
+.image-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; max-height: 52vh; overflow-y: auto; padding: 4px; }
+.library-item { position: relative; border-radius: 14px; overflow: hidden; border: 2px solid var(--border); background: var(--bg-main); aspect-ratio: 1 / 1; }
+.library-thumb { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; transition: 0.25s var(--bounce); }
+.library-thumb:hover { transform: scale(1.06); }
+.library-del { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; line-height: 1; }
+.library-del:hover { background: #FF7675; }
+.library-empty { grid-column: 1 / -1; color: var(--text-muted); font-weight: 700; font-size: 15px; text-align: center; padding: 25px 10px; }
+
+.streak-btn { margin-top: 14px; background: var(--lavender-light); color: var(--lavender-dark); border: 2px solid var(--lavender-dark); border-radius: 50px; padding: 8px 18px; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; }
+.streak-btn:hover { background: var(--lavender-dark); color: #fff; }
+.bar-val { font-size: 12px !important; opacity: 0.85; }
+.bar-wrapper.today .bar { background: linear-gradient(to top, #FF7675, #B76E79); }
+.bar-wrapper.today span:last-child { border-color: var(--lavender-dark); color: var(--lavender-dark); }
+.last-studied { text-align: center; color: var(--text-muted); font-weight: 700; margin-bottom: 25px; }

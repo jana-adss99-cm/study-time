@@ -33,7 +33,7 @@ let startX = 0, startY = 0, lastX = 0, lastY = 0;
 
 let mainCanvasBackup = document.createElement('canvas');
 let selCanvas = document.createElement('canvas'); 
-let sel = { active: false, x: 0, y: 0, w: 0, h: 0, imgData: null, isMoving: false, startX: 0, startY: 0 };
+let sel = { active: false, x: 0, y: 0, w: 0, h: 0, imgData: null, isMoving: false, startX: 0, startY: 0, srcImage: null, scale: 1 };
 
 const stickyPastels = ['#FFB3BA', '#FFDFBA', '#FFFFBA', '#BAFFC9', '#BAE1FF', '#EBE4F4', '#B5A1D9', '#9FB4D4'];
 
@@ -42,6 +42,9 @@ let savedStickies = safeParse('studyStickies_1', null);
 if (!savedStickies) {
     savedStickies = safeParse('studyStickies', []);
 }
+
+let savedImages = safeParse('studyImages', []);
+normalizeStats();
 
 function initApp() {
     canvas = document.getElementById('whiteboard');
@@ -108,14 +111,41 @@ function toggleTheme() {
     updateProgress(); 
 }
 
+let toastTimer = null;
 function showToast(message) {
     const toast = document.getElementById('toast');
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.innerHTML = '';
     toast.innerText = message;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+
+function showUndoToast(message, onUndo, ms) {
+    const toast = document.getElementById('toast');
+    if (!toast) { if (onUndo) onUndo(); return; }
+    clearTimeout(toastTimer);
+    toast.innerHTML = '';
+    const span = document.createElement('span');
+    span.innerText = message;
+    const btn = document.createElement('button');
+    btn.className = 'toast-undo-btn';
+    btn.innerText = 'Undo';
+    btn.onclick = () => {
+        clearTimeout(toastTimer);
+        toast.classList.remove('show');
+        toast.innerHTML = '';
+        onUndo();
+    };
+    toast.appendChild(span);
+    toast.appendChild(btn);
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); toast.innerHTML = ''; }, ms || 6000);
 }
 
 function switchTab(viewId) {
+    if (viewId !== 'view3' && sel.active) stampSelection();
     document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
     document.getElementById(viewId).classList.add('active');
@@ -130,6 +160,7 @@ function exportData() {
         tasks: localStorage.getItem('studyTasks') || "[]",
         stickies: localStorage.getItem('studyStickies_1') || localStorage.getItem('studyStickies') || "[]", 
         boards: localStorage.getItem('savedBoards') || "[]",
+        images: localStorage.getItem('studyImages') || "[]",
         stats: localStorage.getItem('studyStats') || "{}", 
         theme: localStorage.getItem('studyTheme') || "light",
         device: localStorage.getItem('deviceMode') || "mouse"
@@ -153,6 +184,18 @@ function importData(event) {
                 localStorage.setItem('studyStickies', data.stickies);
             }
             if(data.boards) localStorage.setItem('savedBoards', data.boards);
+            if(data.images) {
+                try {
+                    const incoming = JSON.parse(data.images);
+                    if (Array.isArray(incoming) && incoming.length) {
+                        const known = {};
+                        (savedImages || []).forEach(im => { known[im.id] = true; });
+                        incoming.forEach(im => { if (im && im.id && !known[im.id]) savedImages.push(im); });
+                        while (savedImages.length > 20) savedImages.shift();
+                        localStorage.setItem('studyImages', JSON.stringify(savedImages));
+                    }
+                } catch(e) {}
+            }
             if(data.stats) localStorage.setItem('studyStats', data.stats);
             if(data.theme) localStorage.setItem('studyTheme', data.theme);
             if(data.device) localStorage.setItem('deviceMode', data.device);
@@ -194,7 +237,24 @@ function editTask(id) {
 }
 
 function saveTasksToStorage() { try { localStorage.setItem('studyTasks', JSON.stringify(tasks)); } catch(e) {} }
-function deleteTask(id) { tasks = tasks.filter(t => t.id !== id); saveTasksToStorage(); renderTasks(); updateProgress(); showToast("Task deleted! 🗑️"); }
+function deleteTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    openConfirm('Delete this task?', task.name, () => removeTaskWithUndo(id));
+}
+
+function removeTaskWithUndo(id) {
+    const index = tasks.findIndex(t => t.id === id);
+    if (index < 0) return;
+    const removed = tasks[index];
+    tasks.splice(index, 1);
+    saveTasksToStorage(); renderTasks(); updateProgress();
+    showUndoToast('Task deleted 🗑️', () => {
+        tasks.splice(index, 0, removed);
+        saveTasksToStorage(); renderTasks(); updateProgress();
+        showToast('Task restored ✅');
+    });
+}
 function toggleCheck(id) {
     const task = tasks.find(t => t.id === id);
     if(task) { task.checked = !task.checked; saveTasksToStorage(); renderTasks(); updateProgress(); }
@@ -383,20 +443,19 @@ function saveTimeToDashboard(seconds) {
     }
 
     if (studyStats.lastStudyDate) {
-        let lastDate = new Date(studyStats.lastStudyDate);
-        lastDate.setHours(0,0,0,0);
-        let diffTime = todayDate.getTime() - lastDate.getTime();
-        let diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 1) { 
-            studyStats.streak++; 
-        } else if (diffDays > 1) { 
-            studyStats.streak = 1; 
+        const diffDays = daysBetween(studyStats.lastStudyDate, todayDate);
+        if (diffDays === 1) {
+            studyStats.streak = (studyStats.streak || 0) + 1;
+        } else if (diffDays > 1) {
+            studyStats.streak = 1;
+        } else if (!studyStats.streak) {
+            studyStats.streak = 1;
         }
-    } else { 
-        studyStats.streak = 1; 
-        if(!studyStats.currentWeekStart) studyStats.currentWeekStart = currentWeek;
+    } else {
+        studyStats.streak = 1;
     }
+    if (!studyStats.currentWeekStart) studyStats.currentWeekStart = currentWeek;
+    studyStats.bestStreak = Math.max(studyStats.bestStreak || 0, studyStats.streak || 0);
 
     studyStats.lastStudyDate = todayDate.toISOString();
     studyStats.totalSec += seconds;
@@ -408,15 +467,28 @@ function saveTimeToDashboard(seconds) {
 }
 
 function renderDashboard() {
-    let h = Math.floor(studyStats.totalSec / 3600), m = Math.floor((studyStats.totalSec % 3600) / 60);
-    const statTime = document.getElementById('stat-time'); if (statTime) statTime.innerText = `${h}h ${m}m`;
-    const statTasks = document.getElementById('stat-tasks'); if (statTasks) statTasks.innerText = tasks.filter(t => t.checked).length;
-    const statStreak = document.getElementById('stat-streak'); if (statStreak) statStreak.innerText = `${studyStats.streak} Days`;
+    normalizeStats();
+    const set = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text; };
+    set('stat-time', fmtDur(studyStats.totalSec));
+    set('stat-tasks', tasks.filter(t => t.checked).length);
+    set('stat-streak', `${studyStats.streak} Days`);
+    set('stat-best', `${studyStats.bestStreak || 0} Days`);
 
-    const maxSec = Math.max(...studyStats.daily, 1); 
-    for(let i=0; i<7; i++) {
+    const todayIdx = new Date().getDay();
+    set('stat-today', fmtDur(studyStats.daily[todayIdx] || 0));
+    const weekTotal = studyStats.daily.reduce((a, b) => a + (Number(b) || 0), 0);
+    set('stat-week', fmtDur(weekTotal));
+    set('stat-last', studyStats.lastStudyDate ? friendlyDate(studyStats.lastStudyDate) : '—');
+
+    const maxSec = Math.max(...studyStats.daily, 1);
+    for (let i = 0; i < 7; i++) {
+        const val = Number(studyStats.daily[i]) || 0;
         const bar = document.getElementById(`bar-${i}`);
-        if(bar) bar.style.height = `${(studyStats.daily[i] / maxSec) * 100}%`;
+        if (bar) bar.style.height = val ? `${Math.max(3, (val / maxSec) * 100)}%` : '0%';
+        const label = document.getElementById(`barval-${i}`);
+        if (label) label.innerText = fmtDur(val);
+        const wrap = bar ? bar.parentElement : null;
+        if (wrap) wrap.classList.toggle('today', i === todayIdx);
     }
 }
 
@@ -540,6 +612,7 @@ function fillCanvasWhite() {}
 
 function resizeCanvas() {
     if(!canvas || !container || !ctx) return;
+    sel.active = false; sel.isMoving = false; sel.srcImage = null; showResizeBar(false);
     const dataURL = canvas.width > 0 && canvas.height > 0 ? canvas.toDataURL() : null; 
     canvas.width = container.offsetWidth || window.innerWidth; 
     canvas.height = container.offsetHeight || 750;
@@ -615,6 +688,10 @@ function stampSelection() {
         updateMainCanvasImage();
         saveCanvas(); 
     }
+    sel.active = false;
+    sel.isMoving = false;
+    sel.srcImage = null;
+    showResizeBar(false);
 }
 
 function setTool(tool) {
@@ -737,7 +814,7 @@ function handleEnd() {
             sel.isMoving = false; ctx.globalAlpha = 1.0; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             if(mainCanvasBackup.width > 0) ctx.drawImage(mainCanvasBackup, 0, 0);
-            ctx.drawImage(selCanvas, sel.x, sel.y); updateMainCanvasImage();
+            ctx.drawImage(selCanvas, sel.x, sel.y);
             ctx.setLineDash([5, 5]); ctx.strokeStyle = '#9FB4D4'; ctx.lineWidth = 2;
             ctx.strokeRect(sel.x, sel.y, sel.w, sel.h); ctx.setLineDash([]);
         } else if (isDrawing) { 
@@ -755,6 +832,12 @@ function handleEnd() {
                 sel.active = true;
                 selCanvas.width = sel.w; selCanvas.height = sel.h;
                 selCanvas.getContext('2d').putImageData(sel.imgData, 0, 0);
+
+                const srcCopy = document.createElement('canvas');
+                srcCopy.width = sel.w; srcCopy.height = sel.h;
+                srcCopy.getContext('2d').putImageData(sel.imgData, 0, 0);
+                sel.srcImage = srcCopy; sel.scale = 1;
+                showResizeBar(true);
                 
                 if (mainCanvasBackup.width > 0) {
                     const bCtx = mainCanvasBackup.getContext('2d');
@@ -790,7 +873,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function clearCanvas() {
     if(!ctx || !canvas) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height); 
-    sel.active = false; sel.imgData = null; 
+    sel.active = false; sel.imgData = null; sel.srcImage = null;
+    showResizeBar(false);
     updateMainCanvasImage();
     saveCanvas(); 
     
@@ -871,40 +955,27 @@ function renderGallery(filterText = '') {
 function insertImage(event) {
     const file = event.target.files[0];
     if (!file) return;
+    event.target.value = '';
     const reader = new FileReader();
     reader.onload = function(e) {
-        const img = new Image();
-        img.src = e.target.result;
-        img.onload = function() {
-            let w = img.width, h = img.height;
-            if (w > 350) { 
-                h = h * (350 / w); 
-                w = 350; 
-            }
-            
-            setTool('select');
-            
-            sel.active = true;
-            sel.w = w; sel.h = h;
-            sel.x = (canvas.width / 2) - (w / 2);
-            sel.y = (canvas.height / 2) - (h / 2);
-            
-            selCanvas.width = w; selCanvas.height = h;
-            const sCtx = selCanvas.getContext('2d');
-            sCtx.drawImage(img, 0, 0, w, h);
-            
-            ctx.globalAlpha = 1.0; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if(mainCanvasBackup.width > 0) ctx.drawImage(mainCanvasBackup, 0, 0);
-            
-            ctx.drawImage(selCanvas, sel.x, sel.y);
-            ctx.setLineDash([5, 5]); ctx.strokeStyle = '#9FB4D4'; ctx.lineWidth = 2;
-            ctx.strokeRect(sel.x, sel.y, sel.w, sel.h); ctx.setLineDash([]);
-            
-            showToast("Image added! Drag to move it 🖼️");
-        }
-    }
+        const dataUrl = e.target.result;
+        saveImageToLibrary(dataUrl, file.name, (result) => insertImageData(dataUrl, result));
+    };
     reader.readAsDataURL(file);
+}
+
+function insertImageData(dataUrl, libraryResult) {
+    const img = new Image();
+    img.onload = function() {
+        closeImageLibrary();
+        const fit = Math.min(1, (canvas.width * 0.85) / img.width, (canvas.height * 0.85) / img.height);
+        startFloatingImage(img, fit);
+        if (libraryResult && libraryResult.ok === false) showToast('Storage is full — image added to the board only 📦');
+        else if (libraryResult && libraryResult.dropped > 0) showToast('Image added — storage was full, removed ' + libraryResult.dropped + (libraryResult.dropped === 1 ? ' old image' : ' old images') + ' 📦');
+        else showToast('Image added! Drag it or resize it 🖼️');
+    };
+    img.onerror = function() { showToast('That image could not be opened ❌'); };
+    img.src = dataUrl;
 }
 
 function addStickyNote() { 
@@ -950,3 +1021,266 @@ function dragStickyTouch(e, elmnt, id) {
     function moveEnd() { document.removeEventListener('touchmove', moveMove); document.removeEventListener('touchend', moveEnd); const note = savedStickies.find(s => s.id === id); if(note) { note.top = elmnt.style.top; note.left = elmnt.style.left; saveStickiesToStorage(); } }
     document.addEventListener('touchmove', moveMove, {passive: false}); document.addEventListener('touchend', moveEnd);
 }
+// ----------------------------------------------------
+// Dashboard helpers, floating objects, image library, confirm dialog
+// ----------------------------------------------------
+
+function normalizeStats() {
+    if (!studyStats || typeof studyStats !== 'object') studyStats = {};
+    if (typeof studyStats.totalSec !== 'number' || isNaN(studyStats.totalSec)) studyStats.totalSec = 0;
+    if (!Array.isArray(studyStats.daily) || studyStats.daily.length !== 7) {
+        const d = [0, 0, 0, 0, 0, 0, 0];
+        if (Array.isArray(studyStats.daily)) {
+            for (let i = 0; i < 7; i++) d[i] = Number(studyStats.daily[i]) || 0;
+        }
+        studyStats.daily = d;
+    } else {
+        studyStats.daily = studyStats.daily.map(v => Number(v) || 0);
+    }
+    if (typeof studyStats.streak !== 'number' || isNaN(studyStats.streak)) studyStats.streak = 0;
+    if (typeof studyStats.bestStreak !== 'number' || isNaN(studyStats.bestStreak)) studyStats.bestStreak = studyStats.streak;
+    if (studyStats.bestStreak < studyStats.streak) studyStats.bestStreak = studyStats.streak;
+    if (studyStats.lastStudyDate === undefined) studyStats.lastStudyDate = null;
+    if (studyStats.lastManualStreakDate === undefined) studyStats.lastManualStreakDate = null;
+    if (studyStats.currentWeekStart === undefined) studyStats.currentWeekStart = null;
+}
+
+function localDateStr(d) {
+    const x = new Date(d);
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+
+function daysBetween(a, b) {
+    const A = new Date(a); A.setHours(0, 0, 0, 0);
+    const B = new Date(b); B.setHours(0, 0, 0, 0);
+    return Math.round((B.getTime() - A.getTime()) / 86400000);
+}
+
+function fmtDur(sec) {
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (h && m) return h + 'h ' + m + 'm';
+    if (h) return h + 'h';
+    return m + 'm';
+}
+
+function friendlyDate(value) {
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '—';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const that = new Date(d); that.setHours(0, 0, 0, 0);
+    const diff = Math.round((today.getTime() - that.getTime()) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function addStreakDay() {
+    normalizeStats();
+    const now = new Date();
+    const today = localDateStr(now);
+    if (studyStats.lastManualStreakDate === today) { showToast('Streak already bumped today 👍'); return; }
+    const before = {
+        streak: studyStats.streak,
+        bestStreak: studyStats.bestStreak,
+        lastStudyDate: studyStats.lastStudyDate,
+        lastManualStreakDate: studyStats.lastManualStreakDate
+    };
+    const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    studyStats.streak = Math.max(1, (studyStats.streak || 0) + 1);
+    studyStats.bestStreak = Math.max(studyStats.bestStreak || 0, studyStats.streak);
+    studyStats.lastStudyDate = todayDate.toISOString();
+    studyStats.lastManualStreakDate = today;
+    try { localStorage.setItem('studyStats', JSON.stringify(studyStats)); } catch (e) {}
+    renderDashboard();
+    showUndoToast('Streak +1 🔥', () => {
+        studyStats.streak = before.streak;
+        studyStats.bestStreak = before.bestStreak;
+        studyStats.lastStudyDate = before.lastStudyDate;
+        studyStats.lastManualStreakDate = before.lastManualStreakDate;
+        try { localStorage.setItem('studyStats', JSON.stringify(studyStats)); } catch (e) {}
+        renderDashboard();
+        showToast('Undone');
+    });
+}
+
+function drawSelectionPreview() {
+    if (!ctx || !canvas) return;
+    ctx.globalAlpha = 1.0; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (mainCanvasBackup.width > 0) ctx.drawImage(mainCanvasBackup, 0, 0);
+    if (selCanvas.width > 0) ctx.drawImage(selCanvas, sel.x, sel.y);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = '#9FB4D4'; ctx.lineWidth = 2;
+    ctx.strokeRect(sel.x, sel.y, sel.w, sel.h); ctx.setLineDash([]);
+}
+
+function startFloatingImage(img, scale) {
+    if (!canvas || !ctx) return;
+    if (sel.active) stampSelection();
+    setTool('select');
+    sel.active = true;
+    sel.isMoving = false;
+    sel.srcImage = img;
+    sel.scale = scale || 1;
+    sel.w = Math.max(1, Math.round(img.width * sel.scale));
+    sel.h = Math.max(1, Math.round(img.height * sel.scale));
+    sel.x = Math.max(0, Math.round((canvas.width - sel.w) / 2));
+    sel.y = Math.max(0, Math.round((canvas.height - sel.h) / 2));
+    renderFloatingImage();
+    showResizeBar(true);
+}
+
+function renderFloatingImage() {
+    if (!sel.srcImage) return;
+    const w = Math.max(1, Math.round(sel.w));
+    const h = Math.max(1, Math.round(sel.h));
+    selCanvas.width = w; selCanvas.height = h;
+    const sCtx = selCanvas.getContext('2d');
+    sCtx.clearRect(0, 0, w, h);
+    sCtx.drawImage(sel.srcImage, 0, 0, w, h);
+    drawSelectionPreview();
+    syncResizeControls();
+}
+
+function setFloatingScale(scale) {
+    if (!sel.active || !sel.srcImage) return;
+    const s = Math.min(4, Math.max(0.05, Number(scale) || 1));
+    sel.scale = s;
+    sel.w = Math.max(1, Math.round(sel.srcImage.width * s));
+    sel.h = Math.max(1, Math.round(sel.srcImage.height * s));
+    renderFloatingImage();
+}
+
+function nudgeFloatingScale(factor) {
+    if (!sel.active || !sel.srcImage) return;
+    setFloatingScale(sel.scale * factor);
+}
+
+function syncResizeControls() {
+    const slider = document.getElementById('resize-slider');
+    if (slider) slider.value = Math.round(sel.scale * 100);
+}
+
+function showResizeBar(show) {
+    const bar = document.getElementById('resize-bar');
+    if (!bar) return;
+    bar.style.display = show ? 'flex' : 'none';
+    if (show) syncResizeControls();
+}
+
+function saveImageToLibrary(dataUrl, name, done) {
+    const img = new Image();
+    img.onload = function () {
+        let result = { ok: true, dropped: 0 };
+        try {
+            const maxSide = 800;
+            const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * k));
+            c.height = Math.max(1, Math.round(img.height * k));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            let stored = dataUrl;
+            try { stored = c.toDataURL('image/jpeg', 0.78); } catch (e) {}
+            savedImages.unshift({
+                id: 'img-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                name: name || 'image',
+                ts: Date.now(),
+                dataUrl: stored
+            });
+            while (savedImages.length > 20) savedImages.pop();
+            result = persistImages();
+        } catch (e) { result = { ok: false, dropped: 0 }; }
+        if (done) done(result);
+    };
+    img.onerror = function () { if (done) done({ ok: false, dropped: 0 }); };
+    img.src = dataUrl;
+}
+
+function persistImages() {
+    let dropped = 0;
+    for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+            localStorage.setItem('studyImages', JSON.stringify(savedImages));
+            return { ok: true, dropped: dropped };
+        } catch (e) {
+            if (savedImages.length > 1) { savedImages.pop(); dropped++; }
+            else return { ok: false, dropped: dropped };
+        }
+    }
+    return { ok: false, dropped: dropped };
+}
+
+function deleteLibraryImage(id) {
+    savedImages = savedImages.filter(im => im.id !== id);
+    persistImages();
+    renderImageLibrary();
+}
+
+function renderImageLibrary() {
+    const grid = document.getElementById('image-library-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (!savedImages.length) {
+        const empty = document.createElement('p');
+        empty.className = 'library-empty';
+        empty.innerText = 'No saved images yet — add one from your device.';
+        grid.appendChild(empty);
+        return;
+    }
+    savedImages.forEach(im => {
+        const wrap = document.createElement('div');
+        wrap.className = 'library-item';
+        const el = document.createElement('img');
+        el.src = im.dataUrl;
+        el.className = 'library-thumb';
+        el.onclick = () => insertImageData(im.dataUrl);
+        const del = document.createElement('button');
+        del.className = 'library-del';
+        del.innerText = '✕';
+        del.onclick = (ev) => { ev.stopPropagation(); deleteLibraryImage(im.id); };
+        wrap.appendChild(el);
+        wrap.appendChild(del);
+        grid.appendChild(wrap);
+    });
+}
+
+function openImageLibrary() {
+    if (sel.active) stampSelection();
+    renderImageLibrary();
+    const modal = document.getElementById('image-modal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeImageLibrary() {
+    const modal = document.getElementById('image-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+let confirmCallback = null;
+function openConfirm(title, body, onYes) {
+    const t = document.getElementById('confirm-title');
+    const b = document.getElementById('confirm-body');
+    if (t) t.innerText = title;
+    if (b) b.innerText = body || '';
+    confirmCallback = onYes;
+    const modal = document.getElementById('confirm-modal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeConfirm() {
+    confirmCallback = null;
+    const modal = document.getElementById('confirm-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+function confirmYes() {
+    const cb = confirmCallback;
+    closeConfirm();
+    if (cb) cb();
+}
+
+window.addEventListener('pagehide', () => { if (sel.active) stampSelection(); });
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && sel.active) stampSelection();
+});

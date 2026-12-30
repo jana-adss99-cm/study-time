@@ -159,7 +159,7 @@
                     </div>
                     <div class="toolbar-divider"></div>
                     <div class="tool-group">
-                        <button onclick="document.getElementById('image-upload').click()" class="action-btn">🖼️ Image</button>
+                        <button onclick="openImageLibrary()" class="action-btn">🖼️ Images</button>
                         <input type="file" id="image-upload" accept="image/*" style="display:none;" onchange="insertImage(event)">
                         
                         <button onclick="addStickyNote()" class="action-btn">Add Note</button>
@@ -183,6 +183,12 @@
         <div class="canvas-container fade-in-up" id="canvas-container">
             <canvas id="whiteboard"></canvas>
             <div id="sticky-notes-container"></div>
+            <div id="resize-bar" class="resize-bar" style="display:none;">
+                <button type="button" class="rz-btn" onclick="nudgeFloatingScale(0.85)" title="Smaller">−</button>
+                <input type="range" id="resize-slider" min="10" max="300" step="5" value="100" oninput="setFloatingScale(this.value / 100)">
+                <button type="button" class="rz-btn" onclick="nudgeFloatingScale(1.18)" title="Bigger">+</button>
+                <button type="button" class="rz-btn rz-done" onclick="stampSelection()" title="Done">✓</button>
+            </div>
         </div>
 
         <div class="board-gallery-container fade-in-up">
@@ -217,23 +223,37 @@
                 <div class="stat-value" id="stat-tasks">0</div>
             </div>
             <div class="stat-card bouncy-hover">
+                <h3>Today</h3>
+                <div class="stat-value" id="stat-today">0m</div>
+            </div>
+            <div class="stat-card bouncy-hover">
+                <h3>This Week</h3>
+                <div class="stat-value" id="stat-week">0m</div>
+            </div>
+            <div class="stat-card bouncy-hover">
                 <h3>Current Streak 🔥</h3>
                 <div class="stat-value" id="stat-streak">0 Days</div>
+                <button class="streak-btn bouncy-hover" onclick="addStreakDay()">+1 Day</button>
+            </div>
+            <div class="stat-card bouncy-hover">
+                <h3>Best Streak</h3>
+                <div class="stat-value" id="stat-best">0 Days</div>
             </div>
         </div>
+        <p class="last-studied fade-in-up">Last studied: <span id="stat-last">—</span></p>
 
         <div class="chart-container fade-in-up" style="animation-delay: 0.2s;">
             <div class="chart-container-title-wrapper">
                 <h3>Weekly Focus Chart (Time Studied)</h3>
             </div>
             <div class="bar-chart" id="bar-chart">
-                <div class="bar-wrapper"><div class="bar" id="bar-0"></div><span>Sun</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-1"></div><span>Mon</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-2"></div><span>Tue</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-3"></div><span>Wed</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-4"></div><span>Thu</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-5"></div><span>Fri</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-6"></div><span>Sat</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-0"></div><span class="bar-val" id="barval-0">0m</span><span>Sun</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-1"></div><span class="bar-val" id="barval-1">0m</span><span>Mon</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-2"></div><span class="bar-val" id="barval-2">0m</span><span>Tue</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-3"></div><span class="bar-val" id="barval-3">0m</span><span>Wed</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-4"></div><span class="bar-val" id="barval-4">0m</span><span>Thu</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-5"></div><span class="bar-val" id="barval-5">0m</span><span>Fri</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-6"></div><span class="bar-val" id="barval-6">0m</span><span>Sat</span></div>
             </div>
         </div>
     </div>
@@ -252,6 +272,31 @@
             <div class="share-actions" style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
                 <button onclick="downloadShareImage()" class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex: 1; padding: 14px; font-size: 15px;">📥 Download Image</button>
                 <button onclick="nativeShareImage()" class="primary-btn bouncy-hover" style="background: var(--baby-blue-dark); flex: 1; padding: 14px; font-size: 15px;">🚀 Share Directly</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm modal -->
+    <div id="confirm-modal" class="modal-overlay" style="display:none; z-index: 10002;">
+        <div class="modal-content fade-in-up" style="max-width: 400px; padding: 30px; text-align: center; background: var(--surface); border: 2px solid var(--border);">
+            <h3 id="confirm-title" style="margin-bottom: 10px; color: var(--text-main); font-size: 20px; font-weight: 800;">Are you sure?</h3>
+            <p id="confirm-body" style="color: var(--text-muted); font-size: 15px; font-weight: 600; margin-bottom: 22px;"></p>
+            <div style="display:flex; gap: 12px; justify-content: center;">
+                <button class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex:1; padding: 12px;" onclick="closeConfirm()">Cancel</button>
+                <button class="primary-btn bouncy-hover" style="background: #FF7675; flex:1; padding: 12px;" onclick="confirmYes()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image library modal -->
+    <div id="image-modal" class="modal-overlay" style="display:none; z-index: 10001;">
+        <div class="modal-content fade-in-up" style="max-width: 520px; padding: 28px; background: var(--surface); border: 2px solid var(--border); position: relative;">
+            <span class="close-modal" onclick="closeImageLibrary()" title="Close">&times;</span>
+            <h3 style="margin-bottom: 16px; color: var(--text-main); font-size: 22px; font-weight: 800;">Your Images</h3>
+            <div id="image-library-grid" class="image-library-grid"></div>
+            <div style="display:flex; gap: 12px; justify-content: center; margin-top: 18px;">
+                <button class="primary-btn bouncy-hover" style="background: var(--baby-blue-dark); flex:1; padding: 12px;" onclick="document.getElementById('image-upload').click()">From device</button>
+                <button class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex:1; padding: 12px;" onclick="closeImageLibrary()">Close</button>
             </div>
         </div>
     </div>
