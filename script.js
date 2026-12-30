@@ -3,6 +3,212 @@ function safeParse(key, defaultVal) {
     catch (e) { return defaultVal; }
 }
 
+// ----------------------------------------------------------------
+// Language (EN / AR). Every user-facing string lives in I18N.
+// ----------------------------------------------------------------
+const LANG_KEY = 'studyLang';
+const SUBJECTS = ['arabic', 'english', 'programming', 'history', 'other'];
+const SUBJECT_COLORS = { arabic: '#B5A1D9', english: '#9FB4D4', programming: '#55E6C1', history: '#FDCB6E', other: '#E29595' };
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+const I18N = {
+    en: {
+        'page.title': 'Study Workspace | Flow State',
+        'nav.tasks': 'Tasks', 'nav.calendar': 'Calendar', 'nav.board': 'Board', 'nav.stats': 'Stats',
+        'nav.mode': '⚙️ Mode', 'nav.modeTitle': 'Change Device Mode',
+        'nav.darkMode': 'Dark Mode', 'nav.lightMode': 'Light Mode', 'nav.langTitle': 'Switch language',
+        'device.title': 'Welcome to Workspace 🚀',
+        'device.sub': 'How are you using this app today?',
+        'device.mouse': 'Mouse (PC)', 'device.touch': 'Touch (Mobile/Tablet)',
+        'form.newTitle': 'New Study Task', 'form.updateTitle': 'Update Study Task',
+        'form.namePh': 'What do you need to study?',
+        'form.save': 'Save Task', 'form.update': 'Update Task', 'form.subjectTitle': 'Subject',
+        'prio.urgent': 'Urgent', 'prio.medium': 'Medium', 'prio.normal': 'Normal',
+        'subject.auto': 'Auto (from task name)', 'subject.arabic': 'Arabic', 'subject.english': 'English',
+        'subject.programming': 'Programming', 'subject.history': 'History', 'subject.other': 'Other',
+        'cal.studyTimer': 'Study Timer', 'cal.breakTimer': 'Break Timer', 'cal.minPh': 'Min', 'cal.secPh': 'Sec',
+        'cal.start': 'Start', 'cal.stop': 'Stop', 'cal.reset': 'Reset',
+        'cal.progress': 'Weekly Progress', 'cal.unassigned': 'Unassigned Tasks', 'cal.title': 'Study Calendar',
+        'day.sun': 'Sunday', 'day.mon': 'Monday', 'day.tue': 'Tuesday', 'day.wed': 'Wednesday',
+        'day.thu': 'Thursday', 'day.fri': 'Friday', 'day.sat': 'Saturday',
+        'day.sunShort': 'Sun', 'day.monShort': 'Mon', 'day.tueShort': 'Tue', 'day.wedShort': 'Wed',
+        'day.thuShort': 'Thu', 'day.friShort': 'Fri', 'day.satShort': 'Sat',
+        'board.board': 'Board', 'board.colorTitle': 'Choose Color',
+        'board.select': 'Select', 'board.pen': 'Pen', 'board.gouache': 'Gouache',
+        'board.highlighter': 'Highlight', 'board.eraser': 'Eraser',
+        'board.line': 'Line', 'board.arrow': 'Arrow', 'board.rect': 'Rect', 'board.circle': 'Circle',
+        'board.triangle': 'Triangle', 'board.diamond': 'Diamond',
+        'board.images': 'Images', 'board.addNote': 'Add Note', 'board.save': 'Save', 'board.clear': 'Clear',
+        'board.stopwatch': 'Stopwatch', 'board.swReset': 'Reset & Save',
+        'board.smaller': 'Smaller', 'board.bigger': 'Bigger', 'board.done': 'Done',
+        'board.savedBoards': 'Saved Boards', 'board.searchPh': 'Search by date/time (e.g., 9/17)...',
+        'board.unknownDate': 'Unknown Date', 'board.notePlaceholder': 'Type here...',
+        'stats.title': 'Your Study Dashboard',
+        'stats.sub': 'Track your productivity, consistency, and keep going!',
+        'stats.share': 'Share Progress', 'stats.backup': 'Backup', 'stats.restore': 'Restore',
+        'stats.totalTime': 'Total Study Time', 'stats.completed': 'Completed Tasks',
+        'stats.today': 'Today', 'stats.week': 'This Week',
+        'stats.streak': 'Current Streak 🔥', 'stats.streakBtn': '+1 Day', 'stats.best': 'Best Streak',
+        'stats.lastStudied': 'Last studied:', 'stats.chart': 'Weekly Focus Chart (Time Studied)',
+        'stats.subjectTitle': 'Hours by Subject',
+        'stats.thisWeek': 'This week', 'stats.allTime': 'All time',
+        'stats.leastWeek': 'Least studied this week: {subject} ({time}). Give it a slot?',
+        'stats.leastAll': 'Least studied so far: {subject} ({time}). Give it a slot?',
+        'stats.leastNone': 'No subject time yet — start a task timer and it will show up here.',
+        'share.title': 'Your Shareable Card', 'share.sub': 'Designed specifically for Instagram Stories.',
+        'share.download': '📥 Download Image', 'share.send': '🚀 Share Directly',
+        'share.cardTitle': 'STUDY SESSION COMPLETE', 'share.cardHero': 'Flow State 🚀',
+        'share.totalFocus': 'Total Focus Time', 'share.tasksDone': 'Tasks Completed',
+        'share.streakCard': 'Current Streak', 'share.footer': 'Made with My Workspace 💻',
+        'share.shareTitle': 'My Study Progress 🔥', 'share.shareText': 'Flow State Achieved! 🚀',
+        'confirm.title': 'Are you sure?', 'confirm.cancel': 'Cancel', 'confirm.delete': 'Delete',
+        'confirm.deleteTask': 'Delete this task?',
+        'img.title': 'Your Images', 'img.close': 'Close', 'img.fromDevice': 'From device',
+        'img.empty': 'No saved images yet — add one from your device.',
+        'task.edit': 'Edit', 'task.delete': 'Delete',
+        'timer.startTitle': 'Start this task timer', 'timer.stopTitle': 'Stop this task timer',
+        'unit.h': 'h', 'unit.m': 'm', 'unit.day1': 'Day', 'unit.days': 'Days',
+        'unit.task1': 'Task', 'unit.tasks': 'Tasks',
+        'date.today': 'Today', 'date.yesterday': 'Yesterday',
+        'toast.taskName': 'Please enter a task name! ⚠️',
+        'toast.taskAdded': 'Task added! 🎉',
+        'toast.taskUpdated': 'Task updated! ✨',
+        'toast.taskDeleted': 'Task deleted 🗑️',
+        'toast.taskRestored': 'Task restored ✅',
+        'toast.undo': 'Undo', 'toast.undone': 'Undone',
+        'toast.backupDone': 'Backup downloaded! 📥',
+        'toast.restored': 'Data restored! 🚀 Reloading...',
+        'toast.importError': 'Error loading file! ❌',
+        'toast.savedToDash': 'Saved {time} to Dashboard! 🔥',
+        'toast.timeUpStudy': "Time's up for Study! ⏰",
+        'toast.timeUpBreak': "Time's up for Break! ⏰",
+        'toast.streakBumped': 'Streak +1 🔥',
+        'toast.streakAlready': 'Streak already bumped today 👍',
+        'toast.boardSaved': 'Board saved to gallery! 🎨',
+        'toast.storageFull': 'Storage full! Delete old boards first.',
+        'toast.boardCleared': 'Board & Notes cleared! 🧹',
+        'toast.boardSwitched': 'Switched to Board {n} 🎨',
+        'toast.imageAdded': 'Image added! Drag it or resize it 🖼️',
+        'toast.imageAddedNoStore': 'Storage is full — image added to the board only 📦',
+        'toast.imageAddedDropped': 'Image added — storage was full, removed {n} old images 📦',
+        'toast.imageBad': 'That image could not be opened ❌',
+        'toast.imageSaved': 'Image Saved! 🚀',
+        'toast.shareUnsupported': 'Direct sharing not supported here. Use Save to Device!',
+        'toast.timerStarted': 'Timer running: {name} ⏱️',
+        'toast.timerStopped': 'Saved {time} on: {name} ⏱️'
+    },
+    ar: {
+        'page.title': 'مساحة المذاكرة | تركيز كامل',
+        'nav.tasks': 'المهام', 'nav.calendar': 'التقويم', 'nav.board': 'اللوحة', 'nav.stats': 'الإحصائيات',
+        'nav.mode': '⚙️ الوضع', 'nav.modeTitle': 'تغيير وضع الجهاز',
+        'nav.darkMode': 'الوضع الليلي', 'nav.lightMode': 'الوضع النهاري', 'nav.langTitle': 'تغيير اللغة',
+        'device.title': 'أهلاً بيكي في مساحتك 🚀',
+        'device.sub': 'بتستخدمي التطبيق إزاي النهارده؟',
+        'device.mouse': 'ماوس (كمبيوتر)', 'device.touch': 'لمس (موبايل/تابلت)',
+        'form.newTitle': 'مهمة مذاكرة جديدة', 'form.updateTitle': 'تعديل مهمة المذاكرة',
+        'form.namePh': 'عايزة تذاكري إيه؟',
+        'form.save': 'حفظ المهمة', 'form.update': 'تعديل المهمة', 'form.subjectTitle': 'المادة',
+        'prio.urgent': 'مستعجل', 'prio.medium': 'متوسط', 'prio.normal': 'عادي',
+        'subject.auto': 'تلقائي (من اسم المهمة)', 'subject.arabic': 'عربي', 'subject.english': 'إنجليزي',
+        'subject.programming': 'برمجة', 'subject.history': 'تاريخ', 'subject.other': 'تاني',
+        'cal.studyTimer': 'مؤقت المذاكرة', 'cal.breakTimer': 'مؤقت البريك', 'cal.minPh': 'دقايق', 'cal.secPh': 'ثواني',
+        'cal.start': 'ابدأ', 'cal.stop': 'إيقاف', 'cal.reset': 'تصفير',
+        'cal.progress': 'تقدم الأسبوع', 'cal.unassigned': 'مهام مش متحددة', 'cal.title': 'تقويم المذاكرة',
+        'day.sun': 'الأحد', 'day.mon': 'الاتنين', 'day.tue': 'الثلاثاء', 'day.wed': 'الأربعاء',
+        'day.thu': 'الخميس', 'day.fri': 'الجمعة', 'day.sat': 'السبت',
+        'day.sunShort': 'حد', 'day.monShort': 'اتنين', 'day.tueShort': 'تلات', 'day.wedShort': 'أربع',
+        'day.thuShort': 'خميس', 'day.friShort': 'جمعة', 'day.satShort': 'سبت',
+        'board.board': 'لوحة', 'board.colorTitle': 'اختاري اللون',
+        'board.select': 'تحديد', 'board.pen': 'قلم', 'board.gouache': 'جواش',
+        'board.highlighter': 'تظليل', 'board.eraser': 'ممحاة',
+        'board.line': 'خط', 'board.arrow': 'سهم', 'board.rect': 'مستطيل', 'board.circle': 'دايرة',
+        'board.triangle': 'مثلث', 'board.diamond': 'معين',
+        'board.images': 'صور', 'board.addNote': 'إضافة ملاحظة', 'board.save': 'حفظ', 'board.clear': 'مسح',
+        'board.stopwatch': 'ساعة الإيقاف', 'board.swReset': 'تصفير وحفظ',
+        'board.smaller': 'أصغر', 'board.bigger': 'أكبر', 'board.done': 'خلصت',
+        'board.savedBoards': 'اللوحات المحفوظة', 'board.searchPh': 'دوّري بالتاريخ أو الوقت (مثلاً ٩/١٧)...',
+        'board.unknownDate': 'تاريخ غير معروف', 'board.notePlaceholder': 'اكتبي هنا...',
+        'stats.title': 'لوحة إحصائياتك',
+        'stats.sub': 'تابعي إنتاجيتك واستمرارك وكملي!',
+        'stats.share': 'شاركي تقدمك', 'stats.backup': 'نسخة احتياطية', 'stats.restore': 'استرجاع',
+        'stats.totalTime': 'إجمالي وقت المذاكرة', 'stats.completed': 'المهام المكتملة',
+        'stats.today': 'النهارده', 'stats.week': 'الأسبوع ده',
+        'stats.streak': 'أيام متتالية 🔥', 'stats.streakBtn': '+١ يوم', 'stats.best': 'أطول سلسلة',
+        'stats.lastStudied': 'آخر مذاكرة:', 'stats.chart': 'توزيع وقت المذاكرة الأسبوعي',
+        'stats.subjectTitle': 'ساعات كل مادة',
+        'stats.thisWeek': 'الأسبوع ده', 'stats.allTime': 'من الأول',
+        'stats.leastWeek': 'أقل مادة ذاكرتيها الأسبوع ده: {subject} ({time}). تحطي ليها وقت؟',
+        'stats.leastAll': 'أقل مادة ذاكرتيها لحد دلوقتي: {subject} ({time}). تحطي ليها وقت؟',
+        'stats.leastNone': 'لسه مفيش وقت متسجل على أي مادة — شغلي مؤقت على مهمة وهتلاقيه هنا.',
+        'share.title': 'كارت تقدمك', 'share.sub': 'معمول مخصوص لستوري إنستجرام.',
+        'share.download': '📥 نزّلي الصورة', 'share.send': '🚀 شاركي على طول',
+        'share.cardTitle': 'جلسة مذاكرة مكتملة', 'share.cardHero': 'تركيز كامل 🚀',
+        'share.totalFocus': 'إجمالي وقت التركيز', 'share.tasksDone': 'مهام مكتملة',
+        'share.streakCard': 'الأيام المتتالية', 'share.footer': 'اتعمل في مساحتك 💻',
+        'share.shareTitle': 'تقدمي في المذاكرة 🔥', 'share.shareText': 'تركيز كامل 🚀',
+        'confirm.title': 'متأكدة؟', 'confirm.cancel': 'إلغاء', 'confirm.delete': 'حذف',
+        'confirm.deleteTask': 'نمسح المهمة دي؟',
+        'img.title': 'صورك', 'img.close': 'قفل', 'img.fromDevice': 'من الجهاز',
+        'img.empty': 'لسه مفيش صور محفوظة — ضيفي واحدة من جهازك.',
+        'task.edit': 'تعديل', 'task.delete': 'حذف',
+        'timer.startTitle': 'شغّلي مؤقت المهمة', 'timer.stopTitle': 'وقفي مؤقت المهمة',
+        'unit.h': ' س', 'unit.m': ' د', 'unit.day1': 'يوم', 'unit.days': 'أيام',
+        'unit.task1': 'مهمة', 'unit.tasks': 'مهام',
+        'date.today': 'النهارده', 'date.yesterday': 'امبارح',
+        'toast.taskName': 'اكتبي اسم المهمة الأول ⚠️',
+        'toast.taskAdded': 'المهمة اتضافت 🎉',
+        'toast.taskUpdated': 'المهمة اتعدلت ✨',
+        'toast.taskDeleted': 'المهمة اتمسحت 🗑️',
+        'toast.taskRestored': 'المهمة رجعت ✅',
+        'toast.undo': 'رجوع', 'toast.undone': 'اتّرجع',
+        'toast.backupDone': 'النسخة الاحتياطية اتنزلت 📥',
+        'toast.restored': 'البيانات رجعت 🚀 بيعيد التحميل...',
+        'toast.importError': 'فيه مشكلة في الملف ❌',
+        'toast.savedToDash': 'اتسجل {time} في الإحصائيات 🔥',
+        'toast.timeUpStudy': 'وقت المذاكرة خلص ⏰',
+        'toast.timeUpBreak': 'وقت البريك خلص ⏰',
+        'toast.streakBumped': 'يوم زيادة 🔥',
+        'toast.streakAlready': 'اليوم متحسب خلاص 👍',
+        'toast.boardSaved': 'اللوحة اتحفظت في المعرض 🎨',
+        'toast.storageFull': 'المساحة اتملت! امسحي لوحات قديمة الأول.',
+        'toast.boardCleared': 'اللوحة والملاحظات اتمسحوا 🧹',
+        'toast.boardSwitched': 'رحتي للوحة {n} 🎨',
+        'toast.imageAdded': 'الصورة اتضافت! اسحبيها أو كبريها 🖼️',
+        'toast.imageAddedNoStore': 'المساحة اتملت — الصورة على اللوحة بس 📦',
+        'toast.imageAddedDropped': 'الصورة اتضافت — المساحة كانت مليانة ومسحنا {n} صورة قديمة 📦',
+        'toast.imageBad': 'الصورة دي مش بتفتح ❌',
+        'toast.imageSaved': 'الصورة اتحفظت 🚀',
+        'toast.shareUnsupported': 'المشاركة المباشرة مش متاحة هنا. نزّليها على الجهاز!',
+        'toast.timerStarted': 'المؤقت شغال على: {name} ⏱️',
+        'toast.timerStopped': 'اتسجل {time} على: {name} ⏱️'
+    }
+};
+
+let currentLang = (function () {
+    try { return localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; }
+})();
+
+function t(key, vars) {
+    const table = I18N[currentLang] || I18N.en;
+    let s = table[key] !== undefined ? table[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+    if (vars) {
+        Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+    }
+    return s;
+}
+
+function L(value) {
+    const s = String(value);
+    if (currentLang !== 'ar') return s;
+    return s.replace(/[0-9]/g, d => AR_DIGITS[+d]);
+}
+
+function localeTag() { return currentLang === 'ar' ? 'ar-EG' : 'en-US'; }
+
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 let tasks = safeParse('studyTasks', []);
 let savedBoards = safeParse('savedBoards', []);
 let studyStats = safeParse('studyStats', { totalSec: 0, daily: [0,0,0,0,0,0,0], streak: 0, lastStudyDate: null, currentWeekStart: null });
@@ -45,6 +251,7 @@ if (!savedStickies) {
 
 let savedImages = safeParse('studyImages', []);
 normalizeStats();
+normalizeTasks();
 
 function initApp() {
     canvas = document.getElementById('whiteboard');
@@ -57,6 +264,7 @@ function initApp() {
         thicknessSlider.addEventListener('input', (e) => { activeThickness = e.target.value; }); 
     }
     
+    applyLanguage();
     updateSwDisplay(); 
 
     if (!deviceMode) {
@@ -82,7 +290,7 @@ function runWorkspace() {
     if (localStorage.getItem('studyTheme') === 'dark') {
         document.body.classList.add('dark-mode');
         const themeBtn = document.getElementById('theme-toggle');
-        if (themeBtn) themeBtn.innerText = 'Light Mode';
+        if (themeBtn) themeBtn.innerText = t('nav.lightMode');
     }
     
     if (deviceMode === 'mouse') {
@@ -92,6 +300,7 @@ function runWorkspace() {
     renderTasks();
     renderStickies();
     renderGallery();
+    ensureTaskTimerTick();
     
     setTimeout(() => { 
         resizeCanvas(); 
@@ -101,13 +310,13 @@ function runWorkspace() {
 }
 
 if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initApp); } 
-else { initApp(); }
+else { setTimeout(initApp, 0); }
 
 function toggleTheme() {
     document.body.classList.toggle('dark-mode');
     const isDark = document.body.classList.contains('dark-mode');
     localStorage.setItem('studyTheme', isDark ? 'dark' : 'light');
-    document.getElementById('theme-toggle').innerText = isDark ? 'Light Mode' : 'Dark Mode';
+    document.getElementById('theme-toggle').innerText = isDark ? t('nav.lightMode') : t('nav.darkMode');
     updateProgress(); 
 }
 
@@ -131,7 +340,7 @@ function showUndoToast(message, onUndo, ms) {
     span.innerText = message;
     const btn = document.createElement('button');
     btn.className = 'toast-undo-btn';
-    btn.innerText = 'Undo';
+    btn.innerText = t('toast.undo');
     btn.onclick = () => {
         clearTimeout(toastTimer);
         toast.classList.remove('show');
@@ -163,13 +372,14 @@ function exportData() {
         images: localStorage.getItem('studyImages') || "[]",
         stats: localStorage.getItem('studyStats') || "{}", 
         theme: localStorage.getItem('studyTheme') || "light",
-        device: localStorage.getItem('deviceMode') || "mouse"
+        device: localStorage.getItem('deviceMode') || "mouse",
+        lang: localStorage.getItem(LANG_KEY) || "en"
     };
     const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url;
     a.download = `StudyWorkspace_Backup_${new Date().toISOString().split('T')[0]}.json`;
-    a.click(); showToast("Backup downloaded! 📥");
+    a.click(); showToast(t('toast.backupDone'));
 }
 
 function importData(event) {
@@ -199,9 +409,10 @@ function importData(event) {
             if(data.stats) localStorage.setItem('studyStats', data.stats);
             if(data.theme) localStorage.setItem('studyTheme', data.theme);
             if(data.device) localStorage.setItem('deviceMode', data.device);
-            showToast("Data restored! 🚀 Reloading...");
+            if(data.lang) localStorage.setItem(LANG_KEY, data.lang === 'ar' ? 'ar' : 'en');
+            showToast(t('toast.restored'));
             setTimeout(() => location.reload(), 1500);
-        } catch(err) { showToast("Error loading file! ❌"); }
+        } catch(err) { showToast(t('toast.importError')); }
     };
     reader.readAsText(file);
 }
@@ -209,19 +420,36 @@ function importData(event) {
 function saveTask() {
     const nameInput = document.getElementById('task-name');
     const priority = document.getElementById('task-priority').value;
-    if(!nameInput.value.trim()) return showToast("Please enter a task name! ⚠️");
+    const subjectChoice = document.getElementById('task-subject') ? document.getElementById('task-subject').value : 'auto';
+    if(!nameInput.value.trim()) return showToast(t('toast.taskName'));
 
     if (editingTaskId) {
         const task = tasks.find(t => t.id === editingTaskId);
-        if(task) { task.name = nameInput.value.trim(); task.priority = priority; }
+        if(task) {
+            task.name = nameInput.value.trim();
+            task.priority = priority;
+            task.subject = (subjectChoice === 'auto') ? guessSubject(task.name) : subjectChoice;
+        }
         editingTaskId = null;
-        document.getElementById('form-title').innerText = "New Study Task";
-        document.getElementById('save-btn').innerText = "Save Task";
-        showToast("Task updated! ✨");
+        refreshFormLabels();
+        if (document.getElementById('task-subject')) document.getElementById('task-subject').value = 'auto';
+        showToast(t('toast.taskUpdated'));
     } else {
-        const newTask = { id: 'task-' + Date.now(), name: nameInput.value.trim(), priority: priority, location: 'saved-tasks', checked: false };
+        const newName = nameInput.value.trim();
+        const newTask = {
+            id: 'task-' + Date.now(),
+            name: newName,
+            priority: priority,
+            location: 'saved-tasks',
+            checked: false,
+            subject: (subjectChoice === 'auto') ? guessSubject(newName) : subjectChoice,
+            timeSec: 0,
+            commitSec: 0,
+            timerRunning: false,
+            lastTick: null
+        };
         tasks.unshift(newTask);
-        showToast("Task added! 🎉");
+        showToast(t('toast.taskAdded'));
     }
     saveTasksToStorage(); renderTasks(); nameInput.value = ''; switchTab('view2');
 }
@@ -231,8 +459,9 @@ function editTask(id) {
     editingTaskId = id;
     document.getElementById('task-name').value = task.name;
     document.getElementById('task-priority').value = task.priority;
-    document.getElementById('form-title').innerText = "Update Study Task";
-    document.getElementById('save-btn').innerText = "Update Task";
+    const subj = document.getElementById('task-subject');
+    if (subj) subj.value = SUBJECTS.indexOf(task.subject) >= 0 ? task.subject : 'other';
+    refreshFormLabels();
     switchTab('view1');
 }
 
@@ -240,19 +469,20 @@ function saveTasksToStorage() { try { localStorage.setItem('studyTasks', JSON.st
 function deleteTask(id) {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
-    openConfirm('Delete this task?', task.name, () => removeTaskWithUndo(id));
+    openConfirm(t('confirm.deleteTask'), task.name, () => removeTaskWithUndo(id));
 }
 
 function removeTaskWithUndo(id) {
     const index = tasks.findIndex(t => t.id === id);
     if (index < 0) return;
     const removed = tasks[index];
+    if (removed.timerRunning) { removed.timerRunning = false; removed.lastTick = null; }
     tasks.splice(index, 1);
     saveTasksToStorage(); renderTasks(); updateProgress();
-    showUndoToast('Task deleted 🗑️', () => {
+    showUndoToast(t('toast.taskDeleted'), () => {
         tasks.splice(index, 0, removed);
         saveTasksToStorage(); renderTasks(); updateProgress();
-        showToast('Task restored ✅');
+        showToast(t('toast.taskRestored'));
     });
 }
 function toggleCheck(id) {
@@ -279,6 +509,8 @@ function renderTasks() {
 
         const showCheckbox = task.location !== 'saved-tasks' ? 'style="display:flex;"' : '';
         const isChecked = task.checked ? 'checked' : '';
+        const subjectOptions = SUBJECTS.map(s => `<option value="${s}"${task.subject === s ? ' selected' : ''}>${escapeHtml(t('subject.' + s))}</option>`).join('');
+        const timerTitle = task.timerRunning ? t('timer.stopTitle') : t('timer.startTitle');
 
         div.innerHTML = `
             <div class="task-info">
@@ -286,11 +518,20 @@ function renderTasks() {
                     <input type="checkbox" onchange="toggleCheck('${task.id}')" ${isChecked}>
                     <span class="checkmark"></span>
                 </label>
-                <span class="task-text">${task.name}</span>
+                <div class="task-body">
+                    <span class="task-text">${escapeHtml(task.name)}</span>
+                    <div class="task-meta">
+                        <select class="subject-select" title="${escapeHtml(t('form.subjectTitle'))}" onchange="setTaskSubject('${task.id}', this.value)">${subjectOptions}</select>
+                        <button type="button" class="task-timer-btn${task.timerRunning ? ' running' : ''}" onclick="toggleTaskTimer('${task.id}')" title="${escapeHtml(timerTitle)}">
+                            <span class="tt-icon">${task.timerRunning ? '⏸' : '▶'}</span>
+                            <span class="tt-time" id="timer-${task.id}">${fmtTaskTimer(task.timeSec)}</span>
+                        </button>
+                    </div>
+                </div>
             </div>
             <div class="task-actions">
-                <button class="btn-edit bouncy-hover" onclick="editTask('${task.id}')" title="Edit">✎</button>
-                <button class="btn-delete bouncy-hover" onclick="deleteTask('${task.id}')" title="Delete">✕</button>
+                <button class="btn-edit bouncy-hover" onclick="editTask('${task.id}')" title="${escapeHtml(t('task.edit'))}">✎</button>
+                <button class="btn-delete bouncy-hover" onclick="deleteTask('${task.id}')" title="${escapeHtml(t('task.delete'))}">✕</button>
             </div>
         `;
         const container = document.getElementById(task.location) || savedTasksContainer;
@@ -319,7 +560,8 @@ let draggedTaskID = null;
 let touchGhost = null;
 
 function handleTaskTouchStart(e) {
-    if(e.target.tagName.toLowerCase() === 'button' || e.target.tagName.toLowerCase() === 'input' || e.target.classList.contains('checkmark')) return;
+    const tag = e.target.tagName.toLowerCase();
+    if(tag === 'button' || tag === 'input' || tag === 'select' || tag === 'option' || e.target.classList.contains('checkmark') || e.target.closest('.task-meta')) return;
     draggedTaskID = this.id;
     const touch = e.touches[0];
     touchGhost = this.cloneNode(true);
@@ -368,7 +610,7 @@ function animateProgress() {
     const progressCircle = document.getElementById('progress-circle');
     const progressText = document.getElementById('progress-text');
     if(progressCircle) progressCircle.style.background = `conic-gradient(var(--baby-blue-dark) ${p}%, transparent ${p}%)`;
-    if(progressText) progressText.innerText = p + '%';
+    if(progressText) progressText.innerText = L(p) + '%';
 }
 function updateProgress() {
     const calendarTasks = tasks.filter(t => t.location !== 'saved-tasks');
@@ -383,14 +625,14 @@ function startTimer(type) {
     if(timeRemaining[type] <= 0) return;
     intervals[type] = setInterval(() => {
         timeRemaining[type]--; updateTimerDisplay(type);
-        if(timeRemaining[type] <= 0) { stopTimer(type); showToast(`Time's up for ${type === 'study' ? 'Study' : 'Break'}! ⏰`); }
+        if(timeRemaining[type] <= 0) { stopTimer(type); showToast(type === 'study' ? t('toast.timeUpStudy') : t('toast.timeUpBreak')); }
     }, 1000);
 }
 function stopTimer(type) { clearInterval(intervals[type]); intervals[type] = null; }
 function resetTimer(type) { stopTimer(type); timeRemaining[type] = 0; document.getElementById(`${type}-m`).value = ''; document.getElementById(`${type}-s`).value = ''; updateTimerDisplay(type); }
 function updateTimerDisplay(type) {
     const m = Math.floor(timeRemaining[type] / 60).toString().padStart(2, '0'), s = (timeRemaining[type] % 60).toString().padStart(2, '0');
-    document.getElementById(`${type}-display`).innerText = `${m}:${s}`;
+    document.getElementById(`${type}-display`).innerText = `${L(m)}:${L(s)}`;
 }
 
 function updateSwDisplay() {
@@ -398,7 +640,7 @@ function updateSwDisplay() {
     let m = Math.floor((swSeconds % 3600) / 60).toString().padStart(2, '0');
     let s = (swSeconds % 60).toString().padStart(2, '0');
     const display = document.getElementById('stopwatch-display'); 
-    if (display) display.innerText = `${h}:${m}:${s}`;
+    if (display) display.innerText = `${L(h)}:${L(m)}:${L(s)}`;
 }
 
 function startStopwatch() { 
@@ -431,7 +673,10 @@ function getWeekStart(d) {
     return new Date(date.setDate(diff)).getTime();
 }
 
-function saveTimeToDashboard(seconds) {
+function saveTimeToDashboard(seconds, subject, opts) {
+    seconds = Math.round(Number(seconds) || 0);
+    if (seconds <= 0) return;
+    opts = opts || {};
     let now = new Date();
     let todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     let todayIdx = now.getDay();
@@ -439,6 +684,7 @@ function saveTimeToDashboard(seconds) {
 
     if (studyStats.currentWeekStart !== currentWeek) {
         studyStats.daily = [0,0,0,0,0,0,0];
+        resetSubjectWeek();
         studyStats.currentWeekStart = currentWeek;
     }
 
@@ -460,19 +706,25 @@ function saveTimeToDashboard(seconds) {
     studyStats.lastStudyDate = todayDate.toISOString();
     studyStats.totalSec += seconds;
     studyStats.daily[todayIdx] += seconds;
+
+    if (subject && SUBJECTS.indexOf(subject) >= 0) {
+        studyStats.subjectTotal[subject] = (Number(studyStats.subjectTotal[subject]) || 0) + seconds;
+        studyStats.subjectWeek[subject] = (Number(studyStats.subjectWeek[subject]) || 0) + seconds;
+    }
     
     try { localStorage.setItem('studyStats', JSON.stringify(studyStats)); } catch(e) {}
     if(document.getElementById('view4').classList.contains('active')) renderDashboard();
-    showToast(`Saved ${Math.floor(seconds / 60)} minutes to Dashboard! 🔥`);
+    if (!opts.silent) showToast(t('toast.savedToDash', { time: fmtDur(seconds) }));
 }
 
 function renderDashboard() {
     normalizeStats();
     const set = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text; };
     set('stat-time', fmtDur(studyStats.totalSec));
-    set('stat-tasks', tasks.filter(t => t.checked).length);
-    set('stat-streak', `${studyStats.streak} Days`);
-    set('stat-best', `${studyStats.bestStreak || 0} Days`);
+    set('stat-tasks', L(tasks.filter(t => t.checked).length));
+    const streakWord = (n) => (n === 1 ? t('unit.day1') : t('unit.days'));
+    set('stat-streak', `${L(studyStats.streak)} ${streakWord(studyStats.streak)}`);
+    set('stat-best', `${L(studyStats.bestStreak || 0)} ${streakWord(studyStats.bestStreak || 0)}`);
 
     const todayIdx = new Date().getDay();
     set('stat-today', fmtDur(studyStats.daily[todayIdx] || 0));
@@ -490,6 +742,7 @@ function renderDashboard() {
         const wrap = bar ? bar.parentElement : null;
         if (wrap) wrap.classList.toggle('today', i === todayIdx);
     }
+    renderSubjectStats();
 }
 
 function openShareModal() { 
@@ -528,14 +781,15 @@ function drawShareCanvas() {
     sCtx.fillStyle = "#8E8E9F"; 
     sCtx.font = `800 45px 'Nunito', sans-serif`; 
     sCtx.textAlign = "center";
-    sCtx.fillText("STUDY SESSION COMPLETE", 540, 260);
+    sCtx.direction = currentLang === 'ar' ? 'rtl' : 'ltr';
+    sCtx.fillText(t('share.cardTitle'), 540, 260);
     
     sCtx.fillStyle = "#4A4A68"; 
     sCtx.font = `900 135px 'Nunito', ${emojiFont}`; 
     sCtx.shadowColor = "rgba(181, 161, 217, 0.5)";
     sCtx.shadowBlur = 30;
     sCtx.shadowOffsetY = 15;
-    sCtx.fillText("Flow State 🚀", 540, 410);
+    sCtx.fillText(t('share.cardHero'), 540, 410);
     sCtx.shadowBlur = 0;
     sCtx.shadowOffsetY = 0;
 
@@ -580,20 +834,21 @@ function drawShareCanvas() {
     let h = Math.floor(studyStats.totalSec / 3600);
     let m = Math.floor((studyStats.totalSec % 3600) / 60);
 
-    drawStatCard(580, "Total Focus Time", `${h}h ${m}m`, "⏳");
-    drawStatCard(950, "Tasks Completed", `${tasks.filter(t => t.checked).length} Tasks`, "🎯");
-    drawStatCard(1320, "Current Streak", `${studyStats.streak} Days`, "🔥");
+    drawStatCard(580, t('share.totalFocus'), `${L(h)}${t('unit.h')} ${L(m)}${t('unit.m')}`, "⏳");
+    const doneCount = tasks.filter(t => t.checked).length;
+    drawStatCard(950, t('share.tasksDone'), `${L(doneCount)} ${doneCount === 1 ? t('unit.task1') : t('unit.tasks')}`, "🎯");
+    drawStatCard(1320, t('share.streakCard'), `${L(studyStats.streak)} ${studyStats.streak === 1 ? t('unit.day1') : t('unit.days')}`, "🔥");
 
     sCtx.font = `700 40px 'Nunito', ${emojiFont}`; 
     sCtx.fillStyle = "#9FB4D4";
-    sCtx.fillText("Made with My Workspace 💻", 540, 1820);
+    sCtx.fillText(t('share.footer'), 540, 1820);
 }
 
 function downloadShareImage() {
     const sc = document.getElementById('share-canvas');
     const a = document.createElement('a'); a.href = sc.toDataURL("image/png");
     a.download = `Study_Progress_${new Date().toISOString().split('T')[0]}.png`;
-    a.click(); showToast("Image Saved! 🚀");
+    a.click(); showToast(t('toast.imageSaved'));
 }
 
 async function nativeShareImage() {
@@ -602,8 +857,8 @@ async function nativeShareImage() {
         try {
             const file = new File([blob], "Study_Progress.png", { type: "image/png" });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({ title: 'My Study Progress 🔥', text: 'Flow State Achieved! 🚀', files: [file] });
-            } else { showToast("Direct sharing not supported here. Use Save to Device!"); }
+                await navigator.share({ title: t('share.shareTitle'), text: t('share.shareText'), files: [file] });
+            } else { showToast(t('toast.shareUnsupported')); }
         } catch (error) { console.log("Sharing failed", error); }
     });
 }
@@ -672,7 +927,7 @@ function switchBoard(index) {
     savedStickies = loadedStickies ? JSON.parse(loadedStickies) : [];
     renderStickies();
     
-    showToast("Switched to Board " + index + " 🎨");
+    showToast(t('toast.boardSwitched', { n: L(index) }));
 }
 
 function stampSelection() {
@@ -881,7 +1136,7 @@ function clearCanvas() {
     savedStickies = [];
     saveStickiesToStorage();
     renderStickies();
-    showToast("Board & Notes cleared! 🧹");
+    showToast(t('toast.boardCleared'));
 }
 
 function saveBoardToGallery() {
@@ -905,25 +1160,31 @@ function saveBoardToGallery() {
         tempCtx.beginPath(); tempCtx.roundRect(x, y, 220, 14, [16, 16, 0, 0]); tempCtx.fill();
         tempCtx.shadowBlur = 0; tempCtx.shadowOffsetY = 0;
         
+        const rtlNote = currentLang === 'ar';
+        tempCtx.direction = rtlNote ? 'rtl' : 'ltr';
+        tempCtx.textAlign = rtlNote ? 'right' : 'left';
+        const noteTextX = rtlNote ? x + 200 : x + 20;
         tempCtx.fillStyle = isDark ? '#EAEAEA' : '#4A4A68'; tempCtx.font = "600 15px 'Nunito', sans-serif";
         const words = note.text.split(' '); let line = ''; let textY = y + 45;
         for(let n = 0; n < words.length; n++) {
             let testLine = line + words[n] + ' '; let metrics = tempCtx.measureText(testLine);
-            if (metrics.width > 180 && n > 0) { tempCtx.fillText(line, x + 20, textY); line = words[n] + ' '; textY += 24; } 
+            if (metrics.width > 180 && n > 0) { tempCtx.fillText(line, noteTextX, textY); line = words[n] + ' '; textY += 24; } 
             else line = testLine;
             if (textY > y + 200) break; 
         }
-        tempCtx.fillText(line, x + 20, textY);
+        tempCtx.fillText(line, noteTextX, textY);
+        tempCtx.textAlign = 'left';
+        tempCtx.direction = 'ltr';
     });
 
     const thumbnailURL = tempCanvas.toDataURL('image/png');
-    const now = new Date(); const dateStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    const now = new Date(); const dateStr = now.toLocaleDateString(localeTag()) + ' ' + now.toLocaleTimeString(localeTag(), {hour: '2-digit', minute:'2-digit'});
     const stickiesCopy = JSON.parse(JSON.stringify(savedStickies)); 
     
-    savedBoards.unshift({ id: Date.now(), img: thumbnailURL, raw: rawCanvasURL, date: dateStr, stickies: stickiesCopy }); 
+    savedBoards.unshift({ id: Date.now(), ts: now.getTime(), img: thumbnailURL, raw: rawCanvasURL, date: dateStr, stickies: stickiesCopy }); 
     if(savedBoards.length > 12) savedBoards.pop(); 
-    try { localStorage.setItem('savedBoards', JSON.stringify(savedBoards)); renderGallery(); showToast("Board saved to gallery! 🎨"); }
-    catch(e) { showToast("Storage full! Delete old boards first."); }
+    try { localStorage.setItem('savedBoards', JSON.stringify(savedBoards)); renderGallery(); showToast(t('toast.boardSaved')); }
+    catch(e) { showToast(t('toast.storageFull')); }
 }
 
 function deleteBoard(id) { savedBoards = savedBoards.filter(b => b.id != id); localStorage.setItem('savedBoards', JSON.stringify(savedBoards)); renderGallery(); }
@@ -941,13 +1202,22 @@ function loadBoardFromGallery(id) {
     }
 }
 function filterGallery(text) { renderGallery(text.toLowerCase()); }
+
+function formatBoardDate(board) {
+    let d = null;
+    if (board.ts) d = new Date(Number(board.ts));
+    else if (board.date) { const p = new Date(board.date); if (!isNaN(p.getTime())) d = p; }
+    if (!d || isNaN(d.getTime())) return board.date || t('board.unknownDate');
+    return d.toLocaleDateString(localeTag()) + ' ' + d.toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' });
+}
+
 function renderGallery(filterText = '') {
     const gal = document.getElementById('board-gallery'); if(!gal) return; gal.innerHTML = '';
     let filteredBoards = savedBoards;
-    if (filterText) filteredBoards = savedBoards.filter(b => b.date && b.date.toLowerCase().includes(filterText));
+    if (filterText) filteredBoards = savedBoards.filter(b => formatBoardDate(b).toLowerCase().includes(filterText) || (b.date && b.date.toLowerCase().includes(filterText)));
     filteredBoards.forEach(board => {
         const div = document.createElement('div'); div.className = 'board-thumb-wrapper fade-in-up';
-        div.innerHTML = `<img src="${board.img}" class="board-thumb bouncy-hover" onclick="loadBoardFromGallery('${board.id}')"><div class="board-date">${board.date || 'Unknown Date'}</div><button class="board-delete-btn bouncy-hover" onclick="deleteBoard('${board.id}')">✕</button>`;
+        div.innerHTML = `<img src="${board.img}" class="board-thumb bouncy-hover" onclick="loadBoardFromGallery('${board.id}')"><div class="board-date">${escapeHtml(formatBoardDate(board))}</div><button class="board-delete-btn bouncy-hover" onclick="deleteBoard('${board.id}')">✕</button>`;
         gal.appendChild(div);
     });
 }
@@ -970,17 +1240,17 @@ function insertImageData(dataUrl, libraryResult) {
         closeImageLibrary();
         const fit = Math.min(1, (canvas.width * 0.85) / img.width, (canvas.height * 0.85) / img.height);
         startFloatingImage(img, fit);
-        if (libraryResult && libraryResult.ok === false) showToast('Storage is full — image added to the board only 📦');
-        else if (libraryResult && libraryResult.dropped > 0) showToast('Image added — storage was full, removed ' + libraryResult.dropped + (libraryResult.dropped === 1 ? ' old image' : ' old images') + ' 📦');
-        else showToast('Image added! Drag it or resize it 🖼️');
+        if (libraryResult && libraryResult.ok === false) showToast(t('toast.imageAddedNoStore'));
+        else if (libraryResult && libraryResult.dropped > 0) showToast(t('toast.imageAddedDropped', { n: L(libraryResult.dropped) }));
+        else showToast(t('toast.imageAdded'));
     };
-    img.onerror = function() { showToast('That image could not be opened ❌'); };
+    img.onerror = function() { showToast(t('toast.imageBad')); };
     img.src = dataUrl;
 }
 
 function addStickyNote() { 
     const randomColor = stickyPastels[Math.floor(Math.random() * stickyPastels.length)];
-    savedStickies.push({ id: 'sticky-' + Date.now(), text: 'Type here...', top: '40px', left: '40px', color: randomColor }); 
+    savedStickies.push({ id: 'sticky-' + Date.now(), text: t('board.notePlaceholder'), top: '40px', left: '40px', color: randomColor }); 
     saveStickiesToStorage(); renderStickies(); 
 }
 function saveStickiesToStorage() { try { localStorage.setItem('studyStickies_' + currentBoardIndex, JSON.stringify(savedStickies)); } catch(e){} }
@@ -1000,7 +1270,7 @@ function renderStickies() {
         if(deviceMode === 'mouse') { handle.addEventListener('mousedown', (e) => dragStickyMouse(e, div, note.id)); } 
         else if (deviceMode === 'touch') { handle.addEventListener('touchstart', (e) => dragStickyTouch(e, div, note.id), {passive: false}); }
 
-        const content = document.createElement('div'); content.className = 'sticky-content'; content.contentEditable = true; content.innerText = note.text;
+        const content = document.createElement('div'); content.className = 'sticky-content'; content.contentEditable = true; content.dir = currentLang === 'ar' ? 'rtl' : 'ltr'; content.innerText = note.text;
         content.oninput = (e) => updateStickyText(note.id, e.target.innerText);
         div.appendChild(handle); div.appendChild(content); container.appendChild(div);
     });
@@ -1043,6 +1313,17 @@ function normalizeStats() {
     if (studyStats.lastStudyDate === undefined) studyStats.lastStudyDate = null;
     if (studyStats.lastManualStreakDate === undefined) studyStats.lastManualStreakDate = null;
     if (studyStats.currentWeekStart === undefined) studyStats.currentWeekStart = null;
+    if (!studyStats.subjectTotal || typeof studyStats.subjectTotal !== 'object' || Array.isArray(studyStats.subjectTotal)) studyStats.subjectTotal = {};
+    if (!studyStats.subjectWeek || typeof studyStats.subjectWeek !== 'object' || Array.isArray(studyStats.subjectWeek)) studyStats.subjectWeek = {};
+    SUBJECTS.forEach(s => {
+        studyStats.subjectTotal[s] = Number(studyStats.subjectTotal[s]) || 0;
+        studyStats.subjectWeek[s] = Number(studyStats.subjectWeek[s]) || 0;
+    });
+}
+
+function resetSubjectWeek() {
+    studyStats.subjectWeek = {};
+    SUBJECTS.forEach(s => { studyStats.subjectWeek[s] = 0; });
 }
 
 function localDateStr(d) {
@@ -1060,9 +1341,10 @@ function fmtDur(sec) {
     sec = Math.max(0, Math.round(Number(sec) || 0));
     const h = Math.floor(sec / 3600);
     const m = Math.floor((sec % 3600) / 60);
-    if (h && m) return h + 'h ' + m + 'm';
-    if (h) return h + 'h';
-    return m + 'm';
+    const hu = t('unit.h'), mu = t('unit.m');
+    if (h && m) return L(h) + hu + ' ' + L(m) + mu;
+    if (h) return L(h) + hu;
+    return L(m) + mu;
 }
 
 function friendlyDate(value) {
@@ -1071,16 +1353,16 @@ function friendlyDate(value) {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const that = new Date(d); that.setHours(0, 0, 0, 0);
     const diff = Math.round((today.getTime() - that.getTime()) / 86400000);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Yesterday';
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    if (diff === 0) return t('date.today');
+    if (diff === 1) return t('date.yesterday');
+    return d.toLocaleDateString(localeTag(), { month: 'short', day: 'numeric' });
 }
 
 function addStreakDay() {
     normalizeStats();
     const now = new Date();
     const today = localDateStr(now);
-    if (studyStats.lastManualStreakDate === today) { showToast('Streak already bumped today 👍'); return; }
+    if (studyStats.lastManualStreakDate === today) { showToast(t('toast.streakAlready')); return; }
     const before = {
         streak: studyStats.streak,
         bestStreak: studyStats.bestStreak,
@@ -1094,14 +1376,14 @@ function addStreakDay() {
     studyStats.lastManualStreakDate = today;
     try { localStorage.setItem('studyStats', JSON.stringify(studyStats)); } catch (e) {}
     renderDashboard();
-    showUndoToast('Streak +1 🔥', () => {
+    showUndoToast(t('toast.streakBumped'), () => {
         studyStats.streak = before.streak;
         studyStats.bestStreak = before.bestStreak;
         studyStats.lastStudyDate = before.lastStudyDate;
         studyStats.lastManualStreakDate = before.lastManualStreakDate;
         try { localStorage.setItem('studyStats', JSON.stringify(studyStats)); } catch (e) {}
         renderDashboard();
-        showToast('Undone');
+        showToast(t('toast.undone'));
     });
 }
 
@@ -1224,7 +1506,7 @@ function renderImageLibrary() {
     if (!savedImages.length) {
         const empty = document.createElement('p');
         empty.className = 'library-empty';
-        empty.innerText = 'No saved images yet — add one from your device.';
+        empty.innerText = t('img.empty');
         grid.appendChild(empty);
         return;
     }
@@ -1283,4 +1565,299 @@ function confirmYes() {
 window.addEventListener('pagehide', () => { if (sel.active) stampSelection(); });
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && sel.active) stampSelection();
+});
+
+// ==================================================================
+// Added: language switching, per-task timers, subject tagging & stats
+// ==================================================================
+
+/* ---------- task normalisation (old data & old backups stay valid) ---------- */
+
+function guessSubject(name) {
+    const s = String(name || '').toLowerCase();
+    const has = (list) => list.some(w => s.indexOf(w) >= 0);
+    if (has(['programming', 'program', 'coding', 'code', 'python', 'برمج'])) return 'programming';
+    if (has(['history', 'تاريخ'])) return 'history';
+    if (has(['english', 'انجليزي', 'إنجليزي', 'انجلش', 'انجليزية'])) return 'english';
+    if (has(['arabic', 'عربي', 'عربى', 'عربية', 'لغة عربية', 'نحو', 'بلاغة', 'نصوص', 'قصة', 'تعبير', 'إملاء', 'ادب', 'أدب'])) return 'arabic';
+    return 'other';
+}
+
+function normalizeTasks() {
+    if (!Array.isArray(tasks)) tasks = [];
+    const before = JSON.stringify(tasks);
+    const seen = {};
+    tasks = tasks.filter(t => t && typeof t === 'object').map(task => {
+        if (!task.id || typeof task.id !== 'string') task.id = 'task-' + Date.now() + Math.floor(Math.random() * 1000);
+        if (seen[task.id]) task.id = task.id + '-' + Math.floor(Math.random() * 1000);
+        seen[task.id] = true;
+        task.name = typeof task.name === 'string' ? task.name : String(task.name == null ? '' : task.name);
+        if (['urgent', 'medium', 'normal'].indexOf(task.priority) < 0) task.priority = 'normal';
+        if (typeof task.location !== 'string' || !task.location) task.location = 'saved-tasks';
+        task.checked = !!task.checked;
+        if (SUBJECTS.indexOf(task.subject) < 0) task.subject = guessSubject(task.name);
+        task.timeSec = Number(task.timeSec) > 0 ? Number(task.timeSec) : 0;
+        task.commitSec = Number(task.commitSec) > 0 ? Math.min(Number(task.commitSec), task.timeSec) : 0;
+        task.timerRunning = !!task.timerRunning;
+        task.lastTick = task.timerRunning ? (Number(task.lastTick) || Date.now()) : null;
+        return task;
+    });
+    const running = tasks.filter(t => t.timerRunning);
+    if (running.length > 1) {
+        running.sort((a, b) => (Number(b.lastTick) || 0) - (Number(a.lastTick) || 0));
+        running.slice(1).forEach(t => { t.timerRunning = false; t.lastTick = null; });
+    }
+    // write the upgraded shape back so backups taken later carry the new fields
+    if (JSON.stringify(tasks) !== before) {
+        try { localStorage.setItem('studyTasks', JSON.stringify(tasks)); } catch (e) {}
+    }
+}
+
+/* ---------- per-task timer ---------- */
+
+let taskTimerInterval = null;
+
+function fmtTaskTimer(sec) {
+    const total = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const p = n => String(n).padStart(2, '0');
+    return L(h > 0 ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`);
+}
+
+function commitTaskTime(task, opts) {
+    const total = Number(task.timeSec) || 0;
+    const done = Number(task.commitSec) || 0;
+    const delta = Math.floor(total - done);
+    if (delta <= 0) return 0;
+    task.commitSec = done + delta;
+    saveTimeToDashboard(delta, task.subject, { silent: true });
+    return delta;
+}
+
+function maybeCommitTaskTime(task) {
+    const total = Number(task.timeSec) || 0;
+    const done = Number(task.commitSec) || 0;
+    if (total - done >= 60) commitTaskTime(task);
+}
+
+function taskTimerTick() {
+    const now = Date.now();
+    let running = null;
+    tasks.forEach(task => {
+        if (!task.timerRunning) return;
+        running = task;
+        const last = Number(task.lastTick) || now;
+        let delta = (now - last) / 1000;
+        if (!(delta > 0)) delta = 0;
+        if (delta > 300) delta = 1; // tab slept or was suspended: count one tick, not the gap
+        task.timeSec = (Number(task.timeSec) || 0) + delta;
+        task.lastTick = now;
+        maybeCommitTaskTime(task);
+    });
+    if (running) {
+        saveTasksToStorage();
+        updateTaskTimerUI(running.id);
+        if (document.getElementById('view4').classList.contains('active')) renderDashboard();
+    } else {
+        clearInterval(taskTimerInterval);
+        taskTimerInterval = null;
+    }
+}
+
+function ensureTaskTimerTick() {
+    if (taskTimerInterval) return;
+    taskTimerInterval = setInterval(taskTimerTick, 1000);
+}
+
+function updateTaskTimerUI(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    const el = document.getElementById('timer-' + id);
+    if (el) el.innerText = fmtTaskTimer(task.timeSec);
+}
+
+function startTaskTimer(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    tasks.forEach(t => {
+        if (t.id !== id && t.timerRunning) stopTaskTimer(t.id, { silent: true, noRender: true });
+    });
+    if (task.timerRunning) return;
+    task.timerRunning = true;
+    task.lastTick = Date.now();
+    saveTasksToStorage();
+    renderTasks();
+    ensureTaskTimerTick();
+    showToast(t('toast.timerStarted', { name: task.name }));
+}
+
+function stopTaskTimer(id, opts) {
+    opts = opts || {};
+    const task = tasks.find(t => t.id === id);
+    if (!task || !task.timerRunning) return;
+    const now = Date.now();
+    const delta = (now - (Number(task.lastTick) || now)) / 1000;
+    if (delta > 0 && delta <= 300) task.timeSec = (Number(task.timeSec) || 0) + delta;
+    task.timerRunning = false;
+    task.lastTick = null;
+    commitTaskTime(task);
+    saveTasksToStorage();
+    if (!opts.noRender) renderTasks();
+    if (document.getElementById('view4').classList.contains('active')) renderDashboard();
+    if (!opts.silent) showToast(t('toast.timerStopped', { name: task.name, time: fmtTaskTimer(task.timeSec) }));
+}
+
+function toggleTaskTimer(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    if (task.timerRunning) stopTaskTimer(id);
+    else startTaskTimer(id);
+}
+
+function setTaskSubject(id, value) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    if (SUBJECTS.indexOf(value) < 0) return;
+    task.subject = value;
+    saveTasksToStorage();
+    renderTasks();
+    if (document.getElementById('view4').classList.contains('active')) renderDashboard();
+}
+
+/* ---------- subject breakdown ---------- */
+
+function renderSubjectStats() {
+    const list = document.getElementById('subject-breakdown');
+    const callout = document.getElementById('subject-callout');
+    if (!list) return;
+    normalizeStats();
+    const week = studyStats.subjectWeek || {};
+    const total = studyStats.subjectTotal || {};
+    const maxWeek = Math.max(1, ...SUBJECTS.map(s => Number(week[s]) || 0));
+    list.innerHTML = '';
+    SUBJECTS.forEach(s => {
+        const w = Number(week[s]) || 0;
+        const a = Number(total[s]) || 0;
+        const row = document.createElement('div');
+        row.className = 'subject-row';
+        row.dataset.subject = s;
+        row.innerHTML = `
+            <div class="subject-name"><span class="subject-dot" style="background:${SUBJECT_COLORS[s]}"></span>${escapeHtml(t('subject.' + s))}</div>
+            <div class="subject-track"><div class="subject-fill" style="width:${Math.round((w / maxWeek) * 100)}%;background:${SUBJECT_COLORS[s]}"></div></div>
+            <div class="subject-metrics">
+                <span class="subject-metric"><b>${fmtDur(w)}</b><i>${escapeHtml(t('stats.thisWeek'))}</i></span>
+                <span class="subject-metric"><b>${fmtDur(a)}</b><i>${escapeHtml(t('stats.allTime'))}</i></span>
+            </div>`;
+        list.appendChild(row);
+    });
+    if (!callout) return;
+    const school = ['arabic', 'english', 'programming', 'history'];
+    const anyTotal = school.some(s => (Number(total[s]) || 0) > 0);
+    if (!anyTotal) {
+        callout.innerText = t('stats.leastNone');
+        callout.dataset.least = '';
+        return;
+    }
+    const anyWeek = school.some(s => (Number(week[s]) || 0) > 0);
+    const scope = anyWeek ? week : total;
+    let least = school[0];
+    school.forEach(s => { if ((Number(scope[s]) || 0) < (Number(scope[least]) || 0)) least = s; });
+    callout.innerText = t(anyWeek ? 'stats.leastWeek' : 'stats.leastAll', {
+        subject: t('subject.' + least),
+        time: fmtDur(Number(scope[least]) || 0)
+    });
+    callout.dataset.least = least;
+    const leastRow = list.querySelector('.subject-row[data-subject="' + least + '"]');
+    if (leastRow) leastRow.classList.add('least');
+}
+
+/* ---------- language ---------- */
+
+function refreshFormLabels() {
+    const title = document.getElementById('form-title');
+    const btn = document.getElementById('save-btn');
+    if (editingTaskId) {
+        if (title) title.textContent = t('form.updateTitle');
+        if (btn) btn.textContent = t('form.update');
+    } else {
+        if (title) title.textContent = t('form.newTitle');
+        if (btn) btn.textContent = t('form.save');
+    }
+}
+
+function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.body.classList.toggle('lang-ar', currentLang === 'ar');
+    document.title = t('page.title');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+    });
+
+    const enBtn = document.getElementById('lang-en');
+    const arBtn = document.getElementById('lang-ar');
+    if (enBtn) enBtn.classList.toggle('active', currentLang === 'en');
+    if (arBtn) arBtn.classList.toggle('active', currentLang === 'ar');
+
+    [1, 2, 3].forEach(i => {
+        const el = document.getElementById('tab-board-' + i);
+        if (el) el.textContent = t('board.board') + ' ' + L(i);
+    });
+
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) themeBtn.textContent = document.body.classList.contains('dark-mode') ? t('nav.lightMode') : t('nav.darkMode');
+
+    refreshFormLabels();
+    updateTimerDisplay('study');
+    updateTimerDisplay('break');
+    updateSwDisplay();
+    renderTasks();
+    renderStickies();
+    renderGallery();
+    renderDashboard();
+    renderImageLibrary();
+}
+
+function setLanguage(lang) {
+    const next = lang === 'ar' ? 'ar' : 'en';
+    if (next === currentLang) { applyLanguage(); return; }
+    currentLang = next;
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+    applyLanguage();
+}
+
+/* keep drag-and-drop from swallowing clicks on the in-row controls */
+document.addEventListener('mouseup', () => {
+    document.querySelectorAll('.task-item').forEach(d => { d.draggable = deviceMode === 'mouse'; });
+});
+document.addEventListener('mousedown', (e) => {
+    const control = e.target.closest('.subject-select, .task-timer-btn, .task-actions button, .custom-checkbox-wrapper');
+    if (control) {
+        const item = control.closest('.task-item');
+        if (item) item.draggable = false;
+    }
+}, true);
+
+/* checkpoint task timers when the page goes away or the tab is hidden.
+   Only writes when a running timer actually has uncommitted seconds, so a
+   second tab that closes can never overwrite newer data in storage. */
+function checkpointTaskTimers() {
+    let changed = false;
+    tasks.forEach(t => {
+        if (t.timerRunning && commitTaskTime(t) > 0) changed = true;
+    });
+    if (changed) saveTasksToStorage();
+}
+window.addEventListener('pagehide', checkpointTaskTimers);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') checkpointTaskTimers();
 });

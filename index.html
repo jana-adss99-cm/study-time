@@ -5,26 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#F9F6FC">
     <title>Study Workspace | Flow State</title>
+    <script>
+        /* Set language before first paint so Arabic never flashes in English */
+        try {
+            if (localStorage.getItem('studyLang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';
+            }
+        } catch (e) {}
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
 
-    <div id="toast" class="toast">Success!</div>
+    <div id="toast" class="toast"></div>
 
     <div id="device-prompt" class="modal-overlay" style="z-index: 99999;">
         <div class="modal-content fade-in-up" style="max-width: 500px;">
-            <h2 style="color: var(--text-main); margin-bottom: 10px;">Welcome to Workspace 🚀</h2>
-            <p style="color: var(--text-muted); margin-bottom: 25px;">How are you using this app today?</p>
+            <h2 style="color: var(--text-main); margin-bottom: 10px;" data-i18n="device.title">Welcome to Workspace 🚀</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;" data-i18n="device.sub">How are you using this app today?</p>
             <div style="display: flex; gap: 20px; justify-content: center;">
                 <div class="device-card bouncy-hover" onclick="selectDevice('mouse')">
                     <div style="font-size: 50px; margin-bottom: 10px;">🖱️</div>
-                    <h3 style="color: var(--text-main);">Mouse (PC)</h3>
+                    <h3 style="color: var(--text-main);" data-i18n="device.mouse">Mouse (PC)</h3>
                 </div>
                 <div class="device-card bouncy-hover" onclick="selectDevice('touch')">
                     <div style="font-size: 50px; margin-bottom: 10px;">👆</div>
-                    <h3 style="color: var(--text-main);">Touch (Mobile/Tablet)</h3>
+                    <h3 style="color: var(--text-main);" data-i18n="device.touch">Touch (Mobile/Tablet)</h3>
                 </div>
             </div>
         </div>
@@ -32,31 +41,45 @@
 
     <nav class="glass-nav">
         <div class="nav-buttons">
-            <button onclick="switchTab('view1')" id="btn-view1" class="active">Tasks</button>
-            <button onclick="switchTab('view2')" id="btn-view2">Calendar</button>
-            <button onclick="switchTab('view3')" id="btn-view3">Board</button>
-            <button onclick="switchTab('view4')" id="btn-view4">Stats</button>
+            <button onclick="switchTab('view1')" id="btn-view1" class="active" data-i18n="nav.tasks">Tasks</button>
+            <button onclick="switchTab('view2')" id="btn-view2" data-i18n="nav.calendar">Calendar</button>
+            <button onclick="switchTab('view3')" id="btn-view3" data-i18n="nav.board">Board</button>
+            <button onclick="switchTab('view4')" id="btn-view4" data-i18n="nav.stats">Stats</button>
         </div>
-        <div style="display:flex; gap: 10px;">
-            <button onclick="resetDeviceChoice()" class="theme-btn" title="Change Device Mode">⚙️ Mode</button>
+        <div style="display:flex; gap: 10px; align-items: center;">
+            <div class="lang-switch" id="lang-switch" role="group" data-i18n-title="nav.langTitle" title="Switch language">
+                <button type="button" id="lang-en" class="lang-opt" onclick="setLanguage('en')" title="English">EN</button>
+                <button type="button" id="lang-ar" class="lang-opt" onclick="setLanguage('ar')" title="العربية">عربي</button>
+            </div>
+            <button onclick="resetDeviceChoice()" class="theme-btn" data-i18n-title="nav.modeTitle" title="Change Device Mode"><span data-i18n="nav.mode">⚙️ Mode</span></button>
             <button id="theme-toggle" onclick="toggleTheme()" class="theme-btn">Dark Mode</button>
         </div>
     </nav>
 
     <div id="view1" class="view active">
         <div class="form-container fade-in-up">
-            <h2 id="form-title">New Study Task</h2>
+            <h2 id="form-title" data-i18n="form.newTitle">New Study Task</h2>
             <div class="input-group">
-                <input type="text" id="task-name" placeholder="What do you need to study?">
+                <input type="text" id="task-name" data-i18n-ph="form.namePh" placeholder="What do you need to study?">
             </div>
             <div class="input-group">
                 <select id="task-priority">
-                    <option value="urgent">Urgent</option>
-                    <option value="medium">Medium</option>
-                    <option value="normal">Normal</option>
+                    <option value="urgent" data-i18n="prio.urgent">Urgent</option>
+                    <option value="medium" data-i18n="prio.medium">Medium</option>
+                    <option value="normal" data-i18n="prio.normal">Normal</option>
                 </select>
             </div>
-            <button onclick="saveTask()" id="save-btn" class="primary-btn">Save Task</button>
+            <div class="input-group">
+                <select id="task-subject" data-i18n-title="form.subjectTitle" title="Subject">
+                    <option value="auto" data-i18n="subject.auto">Auto (from task name)</option>
+                    <option value="arabic" data-i18n="subject.arabic">Arabic</option>
+                    <option value="english" data-i18n="subject.english">English</option>
+                    <option value="programming" data-i18n="subject.programming">Programming</option>
+                    <option value="history" data-i18n="subject.history">History</option>
+                    <option value="other" data-i18n="subject.other">Other</option>
+                </select>
+            </div>
+            <button onclick="saveTask()" id="save-btn" class="primary-btn" data-i18n="form.save">Save Task</button>
         </div>
     </div>
 
@@ -65,59 +88,59 @@
             <div class="sidebar fade-in-up">
                 <div class="timers">
                     <div class="timer-box">
-                        <h3>Study Timer</h3>
+                        <h3 data-i18n="cal.studyTimer">Study Timer</h3>
                         <div class="timer-inputs">
-                            <input type="number" id="study-m" placeholder="Min" min="0">
+                            <input type="number" id="study-m" data-i18n-ph="cal.minPh" placeholder="Min" min="0">
                             <span>:</span>
-                            <input type="number" id="study-s" placeholder="Sec" min="0" max="59">
+                            <input type="number" id="study-s" data-i18n-ph="cal.secPh" placeholder="Sec" min="0" max="59">
                         </div>
                         <span id="study-display" class="timer-display">00:00</span>
                         <div class="timer-controls">
-                            <button onclick="startTimer('study')">Start</button>
-                            <button onclick="stopTimer('study')">Stop</button>
+                            <button onclick="startTimer('study')" data-i18n="cal.start">Start</button>
+                            <button onclick="stopTimer('study')" data-i18n="cal.stop">Stop</button>
                         </div>
-                        <button class="btn-reset" onclick="resetTimer('study')">Reset</button>
+                        <button class="btn-reset" onclick="resetTimer('study')" data-i18n="cal.reset">Reset</button>
                     </div>
                     
                     <div class="timer-box break-timer">
-                        <h3>Break Timer</h3>
+                        <h3 data-i18n="cal.breakTimer">Break Timer</h3>
                         <div class="timer-inputs">
-                            <input type="number" id="break-m" placeholder="Min" min="0">
+                            <input type="number" id="break-m" data-i18n-ph="cal.minPh" placeholder="Min" min="0">
                             <span>:</span>
-                            <input type="number" id="break-s" placeholder="Sec" min="0" max="59">
+                            <input type="number" id="break-s" data-i18n-ph="cal.secPh" placeholder="Sec" min="0" max="59">
                         </div>
                         <span id="break-display" class="timer-display">00:00</span>
                         <div class="timer-controls">
-                            <button onclick="startTimer('break')">Start</button>
-                            <button onclick="stopTimer('break')">Stop</button>
+                            <button onclick="startTimer('break')" data-i18n="cal.start">Start</button>
+                            <button onclick="stopTimer('break')" data-i18n="cal.stop">Stop</button>
                         </div>
-                        <button class="btn-reset" onclick="resetTimer('break')">Reset</button>
+                        <button class="btn-reset" onclick="resetTimer('break')" data-i18n="cal.reset">Reset</button>
                     </div>
                 </div>
 
                 <div class="progress-section bouncy-hover">
-                    <h3>Weekly Progress</h3>
+                    <h3 data-i18n="cal.progress">Weekly Progress</h3>
                     <div class="circular-progress" id="progress-circle">
                         <div class="inner-circle" id="progress-text">0%</div>
                     </div>
                 </div>
 
-                <h3 style="margin-top: 25px;">Unassigned Tasks</h3>
+                <h3 style="margin-top: 25px;" data-i18n="cal.unassigned">Unassigned Tasks</h3>
                 <div class="task-list" id="saved-tasks"></div>
             </div>
 
             <div class="main-calendar fade-in-up" style="animation-delay: 0.1s;">
                 <div class="calendar-header">
-                    <h2>Study Calendar</h2>
+                    <h2 data-i18n="cal.title">Study Calendar</h2>
                 </div>
                 <div class="calendar-grid">
-                    <div class="day-card" id="sunday"><div class="day-title">Sunday</div></div>
-                    <div class="day-card" id="monday"><div class="day-title">Monday</div></div>
-                    <div class="day-card" id="tuesday"><div class="day-title">Tuesday</div></div>
-                    <div class="day-card" id="wednesday"><div class="day-title">Wednesday</div></div>
-                    <div class="day-card" id="thursday"><div class="day-title">Thursday</div></div>
-                    <div class="day-card" id="friday"><div class="day-title">Friday</div></div>
-                    <div class="day-card" id="saturday"><div class="day-title">Saturday</div></div>
+                    <div class="day-card" id="sunday"><div class="day-title" data-i18n="day.sun">Sunday</div></div>
+                    <div class="day-card" id="monday"><div class="day-title" data-i18n="day.mon">Monday</div></div>
+                    <div class="day-card" id="tuesday"><div class="day-title" data-i18n="day.tue">Tuesday</div></div>
+                    <div class="day-card" id="wednesday"><div class="day-title" data-i18n="day.wed">Wednesday</div></div>
+                    <div class="day-card" id="thursday"><div class="day-title" data-i18n="day.thu">Thursday</div></div>
+                    <div class="day-card" id="friday"><div class="day-title" data-i18n="day.fri">Friday</div></div>
+                    <div class="day-card" id="saturday"><div class="day-title" data-i18n="day.sat">Saturday</div></div>
                 </div>
             </div>
         </div>
@@ -127,55 +150,55 @@
         <div class="wb-header fade-in-up">
             
             <div class="board-tabs-strip">
-                <button id="tab-board-1" class="board-tab active" onclick="switchBoard(1)">Board 1</button>
-                <button id="tab-board-2" class="board-tab" onclick="switchBoard(2)">Board 2</button>
-                <button id="tab-board-3" class="board-tab" onclick="switchBoard(3)">Board 3</button>
+                <button id="tab-board-1" class="board-tab active" onclick="switchBoard(1)"><span data-i18n="board.board">Board</span> <span class="num">1</span></button>
+                <button id="tab-board-2" class="board-tab" onclick="switchBoard(2)"><span data-i18n="board.board">Board</span> <span class="num">2</span></button>
+                <button id="tab-board-3" class="board-tab" onclick="switchBoard(3)"><span data-i18n="board.board">Board</span> <span class="num">3</span></button>
             </div>
 
             <div class="toolbar-scroll-wrapper">
                 <div class="toolbar">
                     <div class="tool-group">
-                        <input type="color" id="color-picker" value="#B5A1D9" title="Choose Color">
+                        <input type="color" id="color-picker" value="#B5A1D9" data-i18n-title="board.colorTitle" title="Choose Color">
                         <div class="thickness-control">
                             <input type="range" id="line-width" min="1" max="40" value="4">
                         </div>
                     </div>
                     <div class="toolbar-divider"></div>
                     <div class="tool-group">
-                        <button onclick="setTool('select')" id="tool-select">Select</button>
-                        <button onclick="setTool('pen')" id="tool-pen" class="active">Pen</button>
-                        <button onclick="setTool('gouache')" id="tool-gouache">Gouache</button>
-                        <button onclick="setTool('highlighter')" id="tool-highlighter">Highlight</button>
-                        <button onclick="setTool('eraser')" id="tool-eraser">Eraser</button>
+                        <button onclick="setTool('select')" id="tool-select" data-i18n="board.select">Select</button>
+                        <button onclick="setTool('pen')" id="tool-pen" class="active" data-i18n="board.pen">Pen</button>
+                        <button onclick="setTool('gouache')" id="tool-gouache" data-i18n="board.gouache">Gouache</button>
+                        <button onclick="setTool('highlighter')" id="tool-highlighter" data-i18n="board.highlighter">Highlight</button>
+                        <button onclick="setTool('eraser')" id="tool-eraser" data-i18n="board.eraser">Eraser</button>
                     </div>
                     <div class="toolbar-divider"></div>
                     <div class="tool-group">
-                        <button onclick="setTool('line')" id="tool-line">Line</button>
-                        <button onclick="setTool('arrow')" id="tool-arrow">Arrow</button>
-                        <button onclick="setTool('rect')" id="tool-rect">Rect</button>
-                        <button onclick="setTool('circle')" id="tool-circle">Circle</button>
-                        <button onclick="setTool('triangle')" id="tool-triangle">Triangle</button>
-                        <button onclick="setTool('diamond')" id="tool-diamond">Diamond</button>
+                        <button onclick="setTool('line')" id="tool-line" data-i18n="board.line">Line</button>
+                        <button onclick="setTool('arrow')" id="tool-arrow" data-i18n="board.arrow">Arrow</button>
+                        <button onclick="setTool('rect')" id="tool-rect" data-i18n="board.rect">Rect</button>
+                        <button onclick="setTool('circle')" id="tool-circle" data-i18n="board.circle">Circle</button>
+                        <button onclick="setTool('triangle')" id="tool-triangle" data-i18n="board.triangle">Triangle</button>
+                        <button onclick="setTool('diamond')" id="tool-diamond" data-i18n="board.diamond">Diamond</button>
                     </div>
                     <div class="toolbar-divider"></div>
                     <div class="tool-group">
-                        <button onclick="openImageLibrary()" class="action-btn">🖼️ Images</button>
+                        <button onclick="openImageLibrary()" class="action-btn">🖼️ <span data-i18n="board.images">Images</span></button>
                         <input type="file" id="image-upload" accept="image/*" style="display:none;" onchange="insertImage(event)">
                         
-                        <button onclick="addStickyNote()" class="action-btn">Add Note</button>
-                        <button onclick="saveBoardToGallery()" class="action-btn" style="background: var(--baby-blue-dark);">💾 Save</button>
-                        <button onclick="clearCanvas()" class="danger-btn">Clear</button>
+                        <button onclick="addStickyNote()" class="action-btn" data-i18n="board.addNote">Add Note</button>
+                        <button onclick="saveBoardToGallery()" class="action-btn" style="background: var(--baby-blue-dark); color:#fff;">💾 <span data-i18n="board.save">Save</span></button>
+                        <button onclick="clearCanvas()" class="danger-btn" data-i18n="board.clear">Clear</button>
                     </div>
                 </div>
             </div>
             
             <div class="stopwatch-inline bouncy-hover">
-                <span class="sw-label">Stopwatch</span>
+                <span class="sw-label" data-i18n="board.stopwatch">Stopwatch</span>
                 <span id="stopwatch-display">00:00:00</span>
                 <div class="sw-controls">
-                    <button onclick="startStopwatch()">Start</button>
-                    <button onclick="stopStopwatch()">Stop</button>
-                    <button onclick="resetStopwatchMain()">Reset & Save</button>
+                    <button onclick="startStopwatch()" data-i18n="cal.start">Start</button>
+                    <button onclick="stopStopwatch()" data-i18n="cal.stop">Stop</button>
+                    <button onclick="resetStopwatchMain()" data-i18n="board.swReset">Reset &amp; Save</button>
                 </div>
             </div>
         </div>
@@ -184,17 +207,17 @@
             <canvas id="whiteboard"></canvas>
             <div id="sticky-notes-container"></div>
             <div id="resize-bar" class="resize-bar" style="display:none;">
-                <button type="button" class="rz-btn" onclick="nudgeFloatingScale(0.85)" title="Smaller">−</button>
+                <button type="button" class="rz-btn" onclick="nudgeFloatingScale(0.85)" data-i18n-title="board.smaller" title="Smaller">−</button>
                 <input type="range" id="resize-slider" min="10" max="300" step="5" value="100" oninput="setFloatingScale(this.value / 100)">
-                <button type="button" class="rz-btn" onclick="nudgeFloatingScale(1.18)" title="Bigger">+</button>
-                <button type="button" class="rz-btn rz-done" onclick="stampSelection()" title="Done">✓</button>
+                <button type="button" class="rz-btn" onclick="nudgeFloatingScale(1.18)" data-i18n-title="board.bigger" title="Bigger">+</button>
+                <button type="button" class="rz-btn rz-done" onclick="stampSelection()" data-i18n-title="board.done" title="Done">✓</button>
             </div>
         </div>
 
         <div class="board-gallery-container fade-in-up">
             <div class="gallery-controls">
-                <h3 style="color: var(--text-main); margin: 0;">Saved Boards</h3>
-                <input type="text" id="gallery-search" placeholder="Search by date/time (e.g., 9/17)..." oninput="filterGallery(this.value)">
+                <h3 style="color: var(--text-main); margin: 0;" data-i18n="board.savedBoards">Saved Boards</h3>
+                <input type="text" id="gallery-search" data-i18n-ph="board.searchPh" placeholder="Search by date/time (e.g., 9/17)..." oninput="filterGallery(this.value)">
             </div>
             <div class="board-gallery" id="board-gallery"></div>
         </div>
@@ -202,76 +225,84 @@
 
     <div id="view4" class="view">
         <div class="dashboard-header fade-in-up">
-            <h2>Your Study Dashboard</h2>
-            <p>Track your productivity, consistency, and keep going!</p>
+            <h2 data-i18n="stats.title">Your Study Dashboard</h2>
+            <p data-i18n="stats.sub">Track your productivity, consistency, and keep going!</p>
             
             <div class="backup-controls" style="margin-top: 20px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-                <button onclick="openShareModal()" class="action-btn bouncy-hover" style="background: linear-gradient(45deg, #FF7675, #B76E79); color: white; padding: 10px 20px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer;">📸 Share Progress</button>
-                <button onclick="exportData()" class="action-btn bouncy-hover" style="background: var(--baby-blue-dark); color: white; padding: 10px 20px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer;">📥 Backup</button>
-                <label for="import-file" class="action-btn bouncy-hover" style="background: var(--lavender-dark); color: white; padding: 10px 20px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer;">📤 Restore</label>
+                <button onclick="openShareModal()" class="action-btn bouncy-hover" style="background: linear-gradient(45deg, #FF7675, #B76E79); color: white; padding: 10px 20px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer;">📸 <span data-i18n="stats.share">Share Progress</span></button>
+                <button onclick="exportData()" class="action-btn bouncy-hover" style="background: var(--baby-blue-dark); color: white; padding: 10px 20px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer;">📥 <span data-i18n="stats.backup">Backup</span></button>
+                <label for="import-file" class="action-btn bouncy-hover" style="background: var(--lavender-dark); color: white; padding: 10px 20px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer;">📤 <span data-i18n="stats.restore">Restore</span></label>
                 <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
             </div>
         </div>
         
         <div class="stats-grid fade-in-up" style="animation-delay: 0.1s;">
             <div class="stat-card bouncy-hover">
-                <h3>Total Study Time</h3>
+                <h3 data-i18n="stats.totalTime">Total Study Time</h3>
                 <div class="stat-value" id="stat-time">0h 0m</div>
             </div>
             <div class="stat-card bouncy-hover">
-                <h3>Completed Tasks</h3>
+                <h3 data-i18n="stats.completed">Completed Tasks</h3>
                 <div class="stat-value" id="stat-tasks">0</div>
             </div>
             <div class="stat-card bouncy-hover">
-                <h3>Today</h3>
+                <h3 data-i18n="stats.today">Today</h3>
                 <div class="stat-value" id="stat-today">0m</div>
             </div>
             <div class="stat-card bouncy-hover">
-                <h3>This Week</h3>
+                <h3 data-i18n="stats.week">This Week</h3>
                 <div class="stat-value" id="stat-week">0m</div>
             </div>
             <div class="stat-card bouncy-hover">
-                <h3>Current Streak 🔥</h3>
+                <h3 data-i18n="stats.streak">Current Streak 🔥</h3>
                 <div class="stat-value" id="stat-streak">0 Days</div>
-                <button class="streak-btn bouncy-hover" onclick="addStreakDay()">+1 Day</button>
+                <button class="streak-btn bouncy-hover" onclick="addStreakDay()" data-i18n="stats.streakBtn">+1 Day</button>
             </div>
             <div class="stat-card bouncy-hover">
-                <h3>Best Streak</h3>
+                <h3 data-i18n="stats.best">Best Streak</h3>
                 <div class="stat-value" id="stat-best">0 Days</div>
             </div>
         </div>
-        <p class="last-studied fade-in-up">Last studied: <span id="stat-last">—</span></p>
+        <p class="last-studied fade-in-up"><span data-i18n="stats.lastStudied">Last studied:</span> <span id="stat-last">—</span></p>
 
         <div class="chart-container fade-in-up" style="animation-delay: 0.2s;">
             <div class="chart-container-title-wrapper">
-                <h3>Weekly Focus Chart (Time Studied)</h3>
+                <h3 data-i18n="stats.chart">Weekly Focus Chart (Time Studied)</h3>
             </div>
             <div class="bar-chart" id="bar-chart">
-                <div class="bar-wrapper"><div class="bar" id="bar-0"></div><span class="bar-val" id="barval-0">0m</span><span>Sun</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-1"></div><span class="bar-val" id="barval-1">0m</span><span>Mon</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-2"></div><span class="bar-val" id="barval-2">0m</span><span>Tue</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-3"></div><span class="bar-val" id="barval-3">0m</span><span>Wed</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-4"></div><span class="bar-val" id="barval-4">0m</span><span>Thu</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-5"></div><span class="bar-val" id="barval-5">0m</span><span>Fri</span></div>
-                <div class="bar-wrapper"><div class="bar" id="bar-6"></div><span class="bar-val" id="barval-6">0m</span><span>Sat</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-0"></div><span class="bar-val" id="barval-0">0m</span><span data-i18n="day.sunShort">Sun</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-1"></div><span class="bar-val" id="barval-1">0m</span><span data-i18n="day.monShort">Mon</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-2"></div><span class="bar-val" id="barval-2">0m</span><span data-i18n="day.tueShort">Tue</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-3"></div><span class="bar-val" id="barval-3">0m</span><span data-i18n="day.wedShort">Wed</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-4"></div><span class="bar-val" id="barval-4">0m</span><span data-i18n="day.thuShort">Thu</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-5"></div><span class="bar-val" id="barval-5">0m</span><span data-i18n="day.friShort">Fri</span></div>
+                <div class="bar-wrapper"><div class="bar" id="bar-6"></div><span class="bar-val" id="barval-6">0m</span><span data-i18n="day.satShort">Sat</span></div>
             </div>
+        </div>
+
+        <div class="chart-container subject-container fade-in-up" style="animation-delay: 0.3s;">
+            <div class="chart-container-title-wrapper">
+                <h3 data-i18n="stats.subjectTitle">Hours by Subject</h3>
+            </div>
+            <div class="subject-callout" id="subject-callout"></div>
+            <div class="subject-list" id="subject-breakdown"></div>
         </div>
     </div>
 
     <div id="share-modal" class="modal-overlay" style="display:none; z-index: 10000;">
         <div class="modal-content fade-in-up" style="max-width: 480px; padding: 35px; background: var(--surface); border: 2px solid var(--border); position: relative; text-align: center;">
-            <span class="close-modal" onclick="closeShareModal()" title="Close">&times;</span>
+            <span class="close-modal" onclick="closeShareModal()" data-i18n-title="img.close" title="Close">&times;</span>
             
-            <h3 style="margin-bottom: 8px; color: var(--text-main); font-size: 24px; font-weight: 800;">Your Shareable Card</h3>
-            <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 25px; font-weight: 600;">Designed specifically for Instagram Stories.</p>
+            <h3 style="margin-bottom: 8px; color: var(--text-main); font-size: 24px; font-weight: 800;" data-i18n="share.title">Your Shareable Card</h3>
+            <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 25px; font-weight: 600;" data-i18n="share.sub">Designed specifically for Instagram Stories.</p>
             
             <div class="canvas-wrapper">
                 <canvas id="share-canvas"></canvas>
             </div>
             
             <div class="share-actions" style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-                <button onclick="downloadShareImage()" class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex: 1; padding: 14px; font-size: 15px;">📥 Download Image</button>
-                <button onclick="nativeShareImage()" class="primary-btn bouncy-hover" style="background: var(--baby-blue-dark); flex: 1; padding: 14px; font-size: 15px;">🚀 Share Directly</button>
+                <button onclick="downloadShareImage()" class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex: 1; padding: 14px; font-size: 15px;" data-i18n="share.download">📥 Download Image</button>
+                <button onclick="nativeShareImage()" class="primary-btn bouncy-hover" style="background: var(--baby-blue-dark); flex: 1; padding: 14px; font-size: 15px;" data-i18n="share.send">🚀 Share Directly</button>
             </div>
         </div>
     </div>
@@ -279,11 +310,11 @@
     <!-- Confirm modal -->
     <div id="confirm-modal" class="modal-overlay" style="display:none; z-index: 10002;">
         <div class="modal-content fade-in-up" style="max-width: 400px; padding: 30px; text-align: center; background: var(--surface); border: 2px solid var(--border);">
-            <h3 id="confirm-title" style="margin-bottom: 10px; color: var(--text-main); font-size: 20px; font-weight: 800;">Are you sure?</h3>
+            <h3 id="confirm-title" style="margin-bottom: 10px; color: var(--text-main); font-size: 20px; font-weight: 800;" data-i18n="confirm.title">Are you sure?</h3>
             <p id="confirm-body" style="color: var(--text-muted); font-size: 15px; font-weight: 600; margin-bottom: 22px;"></p>
             <div style="display:flex; gap: 12px; justify-content: center;">
-                <button class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex:1; padding: 12px;" onclick="closeConfirm()">Cancel</button>
-                <button class="primary-btn bouncy-hover" style="background: #FF7675; flex:1; padding: 12px;" onclick="confirmYes()">Delete</button>
+                <button class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex:1; padding: 12px;" onclick="closeConfirm()" data-i18n="confirm.cancel">Cancel</button>
+                <button class="primary-btn bouncy-hover" style="background: #FF7675; flex:1; padding: 12px;" onclick="confirmYes()" data-i18n="confirm.delete">Delete</button>
             </div>
         </div>
     </div>
@@ -291,12 +322,12 @@
     <!-- Image library modal -->
     <div id="image-modal" class="modal-overlay" style="display:none; z-index: 10001;">
         <div class="modal-content fade-in-up" style="max-width: 520px; padding: 28px; background: var(--surface); border: 2px solid var(--border); position: relative;">
-            <span class="close-modal" onclick="closeImageLibrary()" title="Close">&times;</span>
-            <h3 style="margin-bottom: 16px; color: var(--text-main); font-size: 22px; font-weight: 800;">Your Images</h3>
+            <span class="close-modal" onclick="closeImageLibrary()" data-i18n-title="img.close" title="Close">&times;</span>
+            <h3 style="margin-bottom: 16px; color: var(--text-main); font-size: 22px; font-weight: 800;" data-i18n="img.title">Your Images</h3>
             <div id="image-library-grid" class="image-library-grid"></div>
             <div style="display:flex; gap: 12px; justify-content: center; margin-top: 18px;">
-                <button class="primary-btn bouncy-hover" style="background: var(--baby-blue-dark); flex:1; padding: 12px;" onclick="document.getElementById('image-upload').click()">From device</button>
-                <button class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex:1; padding: 12px;" onclick="closeImageLibrary()">Close</button>
+                <button class="primary-btn bouncy-hover" style="background: var(--baby-blue-dark); flex:1; padding: 12px;" onclick="document.getElementById('image-upload').click()" data-i18n="img.fromDevice">From device</button>
+                <button class="primary-btn bouncy-hover" style="background: var(--lavender-dark); flex:1; padding: 12px;" onclick="closeImageLibrary()" data-i18n="img.close">Close</button>
             </div>
         </div>
     </div>

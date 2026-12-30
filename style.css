@@ -292,3 +292,71 @@ body.dark-mode .sticky-note { background: #2A2A35; }
 .bar-wrapper.today .bar { background: linear-gradient(to top, #FF7675, #B76E79); }
 .bar-wrapper.today span:last-child { border-color: var(--lavender-dark); color: var(--lavender-dark); }
 .last-studied { text-align: center; color: var(--text-muted); font-weight: 700; margin-bottom: 25px; }
+
+/* ==================================================================
+   Added: language switch (EN/AR), per-task timer, subject breakdown
+   ================================================================== */
+
+/* Arabic-capable fallbacks (Nunito has no Arabic glyphs) — Arabic mode only,
+   so the English UI keeps exactly the typography it had before */
+[dir="rtl"] *, [dir="rtl"] body { font-family: 'Nunito', 'Tajawal', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, sans-serif; }
+
+.lang-switch { display: flex; gap: 4px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 50px; padding: 4px; flex-shrink: 0; }
+.lang-opt { padding: 8px 14px; border-radius: 50px; border: none; background: transparent; color: var(--text-muted); font-weight: 800; font-size: 14px; cursor: pointer; transition: 0.3s var(--bounce); font-family: inherit; line-height: 1; }
+.lang-opt:hover { color: var(--text-main); }
+.lang-opt.active { background: var(--lavender-dark); color: #fff; box-shadow: var(--shadow-sm); }
+
+/* --- per-task timer + subject tag --- */
+.task-body { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.task-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.subject-select { font-family: inherit; font-size: 12px; font-weight: 800; color: var(--text-main); background: var(--bg-main); border: 1px solid var(--border); border-radius: 50px; padding: 5px 10px; cursor: pointer; outline: none; max-width: 140px; }
+.subject-select:focus { border-color: var(--baby-blue-dark); box-shadow: 0 0 0 3px rgba(159, 180, 212, 0.2); }
+.task-timer-btn { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 800; border-radius: 50px; padding: 5px 12px; cursor: pointer; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-muted); font-variant-numeric: tabular-nums; transition: 0.3s var(--bounce); }
+.task-timer-btn:hover { border-color: var(--lavender-dark); color: var(--text-main); transform: translateY(-1px); }
+.task-timer-btn.running { background: rgba(85, 230, 193, 0.2); border-color: #55E6C1; color: var(--text-main); }
+.tt-icon { font-size: 11px; line-height: 1; }
+.tt-time { letter-spacing: 0.5px; }
+.task-timer-btn.running .tt-icon { animation: pulseDot 1.2s ease-in-out infinite; }
+@keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* --- subject breakdown card --- */
+.subject-container { margin-top: 30px; }
+.subject-callout { text-align: center; font-weight: 800; color: var(--lavender-dark); background: var(--lavender-light); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 22px; font-size: 15px; line-height: 1.5; }
+body.dark-mode .subject-callout { color: var(--text-main); }
+.subject-list { display: flex; flex-direction: column; gap: 14px; }
+.subject-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 14px; align-items: center; background: var(--bg-main); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; transition: 0.3s var(--bounce); }
+.subject-row:hover { box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+.subject-row.least { border-color: var(--lavender-dark); background: var(--lavender-light); }
+body.dark-mode .subject-row.least { background: var(--surface); }
+.subject-name { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--text-main); font-size: 15px; }
+.subject-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.subject-track { height: 10px; background: var(--border); border-radius: 50px; overflow: hidden; min-width: 60px; }
+.subject-fill { height: 100%; border-radius: 50px; transition: width 0.8s var(--bounce); }
+.subject-metrics { display: flex; gap: 16px; justify-content: flex-end; }
+.subject-metric { display: flex; flex-direction: column; align-items: center; min-width: 62px; }
+.subject-metric b { font-size: 15px; font-weight: 800; color: var(--baby-blue-dark); font-variant-numeric: tabular-nums; }
+.subject-metric i { font-size: 11px; font-style: normal; font-weight: 700; color: var(--text-muted); }
+@media (max-width: 640px) {
+    .subject-row { grid-template-columns: 1fr; gap: 10px; }
+    .subject-metrics { justify-content: space-between; }
+    .subject-metric { align-items: flex-start; }
+}
+
+/* --- RTL mirroring where layout is direction-dependent --- */
+[dir="rtl"] .task-item { border-left: 1px solid var(--border); border-right: 8px solid var(--border); }
+[dir="rtl"] .task-item.urgent { border-right-color: #FF7675; background-image: linear-gradient(to left, rgba(255, 118, 117, 0.06), transparent 60%); }
+[dir="rtl"] .task-item.medium { border-right-color: #FDCB6E; background-image: linear-gradient(to left, rgba(253, 203, 110, 0.06), transparent 60%); }
+[dir="rtl"] .task-item.normal { border-right-color: #55E6C1; background-image: linear-gradient(to left, rgba(85, 230, 193, 0.06), transparent 60%); }
+[dir="rtl"] .close-modal { right: auto; left: 20px; }
+[dir="rtl"] .board-delete-btn { right: auto; left: -10px; }
+[dir="rtl"] .sticky-drag-handle { padding-right: 0; padding-left: 10px; }
+[dir="rtl"] .library-del { right: auto; left: 4px; }
+[dir="rtl"] .toast-undo-btn { margin-left: 0; margin-right: 14px; }
+[dir="rtl"] .sw-label, [dir="rtl"] .stat-card h3, [dir="rtl"] .chart-container h3 { letter-spacing: 0; }
+[dir="rtl"] .sticky-content { text-align: right; }
+[dir="rtl"] .task-text { text-align: right; }
+[dir="rtl"] .form-container input, [dir="rtl"] .gallery-controls input { text-align: right; }
+
+/* Arabic placeholders in the timer boxes need a little more room,
+   without widening the sidebar (which would shrink the calendar) */
+[dir="rtl"] .timer-inputs input { font-size: 10px; padding: 8px 3px; }
