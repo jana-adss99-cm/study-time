@@ -119,6 +119,9 @@ const I18N = {
         'toast.timerStarted': 'Timer running: {name} ⏱️',
         'toast.timerStopped': 'Saved {time} on: {name} ⏱️',
         'today.title': 'Today',
+        'today.pickToday': 'Today', 'today.pickDayTitle': 'Pick the day you are looking at',
+        'today.emptyTitleDay': 'Nothing on this day',
+        'today.emptyBodyDay': 'Drag a task onto this day in the Calendar, or add one on the Tasks page, and it shows up here.',
         'today.studied': 'Studied today',
         'today.focus': 'Focus timer',
         'today.start': 'Start', 'today.startTitle': 'Start the focus timer on this task',
@@ -256,6 +259,9 @@ const I18N = {
         'toast.timerStarted': 'المؤقت شغال على: {name} ⏱️',
         'toast.timerStopped': 'اتسجل {time} على: {name} ⏱️',
         'today.title': 'النهاردة',
+        'today.pickToday': 'النهاردة', 'today.pickDayTitle': 'اختاري اليوم اللي بتشوفيه',
+        'today.emptyTitleDay': 'مفيش حاجة على اليوم ده',
+        'today.emptyBodyDay': 'اسحبي مهمة على اليوم ده في التقويم، أو ضيفي واحدة من صفحة المهام، وهتلاقيها هنا.',
         'today.studied': 'ذاكرتي النهاردة',
         'today.focus': 'مؤقت التركيز',
         'today.start': 'ابدأ', 'today.startTitle': 'شغّلي المؤقت على المهمة دي',
@@ -2140,11 +2146,65 @@ document.addEventListener('visibilitychange', () => {
 
 const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
-function todayKey() { return DAY_KEYS[new Date().getDay()]; }
+const TODAY_VIEW_KEY = 'todayViewDay';   // a weekday key pins the page; nothing = follow the clock
+const DAY_I18N = { sunday: 'day.sun', monday: 'day.mon', tuesday: 'day.tue', wednesday: 'day.wed', thursday: 'day.thu', friday: 'day.fri', saturday: 'day.sat' };
+
+/* Which weekday the Today page shows. She can pin any day from the picker at
+   the top of the page; the pin lives in localStorage, so midnight never
+   moves the page to another day on its own. */
+function todayViewSelected() {
+    try {
+        const stored = localStorage.getItem(TODAY_VIEW_KEY);
+        return DAY_KEYS.indexOf(stored) >= 0 ? stored : 'auto';
+    } catch (e) { return 'auto'; }
+}
+
+function realTodayKey() { return DAY_KEYS[new Date().getDay()]; }
+
+function todayKey() {
+    const picked = todayViewSelected();
+    return picked === 'auto' ? realTodayKey() : picked;
+}
+
+/* the date of the day on screen: today when following the clock, otherwise
+   that weekday inside the current Sunday-started week */
+function todayViewDate() {
+    const now = new Date();
+    const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const picked = todayViewSelected();
+    if (picked === 'auto') return base;
+    base.setDate(base.getDate() + (DAY_KEYS.indexOf(picked) - now.getDay()));
+    return base;
+}
+
+function setTodayViewDay(day) {
+    const next = DAY_KEYS.indexOf(day) >= 0 ? day : 'auto';
+    try {
+        if (next === 'auto') localStorage.removeItem(TODAY_VIEW_KEY);
+        else localStorage.setItem(TODAY_VIEW_KEY, next);
+    } catch (e) {}
+    renderToday();
+}
+
+/* highlight the chip she is on and dot the real today, so the difference
+   between "the day I am looking at" and "the actual today" stays visible */
+function syncTodayDayPicker() {
+    const bar = document.getElementById('today-daybar');
+    if (!bar) return;
+    const picked = todayViewSelected();
+    const real = realTodayKey();
+    bar.querySelectorAll('.today-day-chip').forEach(chip => {
+        const day = chip.getAttribute('data-day');
+        const active = day === 'auto' ? picked === 'auto' : day === picked;
+        chip.classList.toggle('active', active);
+        chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        chip.classList.toggle('is-today', day !== 'auto' && day === real);
+    });
+}
 
 function todayDateLabel() {
     try {
-        return new Date().toLocaleDateString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' });
+        return todayViewDate().toLocaleDateString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' });
     } catch (e) { return ''; }
 }
 
@@ -2309,8 +2369,14 @@ function todayTaskRow(task) {
 function renderToday() {
     const list = document.getElementById('today-list');
     if (!list) return;
+    syncTodayDayPicker();
     const dateEl = document.getElementById('today-date');
     if (dateEl) dateEl.innerText = todayDateLabel();
+    const titleEl = document.getElementById('today-title');
+    if (titleEl) {
+        const picked = todayViewSelected();
+        titleEl.textContent = picked === 'auto' ? t('today.title') : t(DAY_I18N[picked] || 'today.title');
+    }
 
     const key = todayKey();
     const todays = tasks.filter(task => task && task.location === key);
@@ -2320,10 +2386,11 @@ function renderToday() {
     if (!todays.length) {
         const empty = document.createElement('div');
         empty.className = 'today-empty';
+        const pinned = todayViewSelected() !== 'auto';
         empty.innerHTML = `
             <div class="today-empty-icon">🌤️</div>
-            <h3>${escapeHtml(t('today.emptyTitle'))}</h3>
-            <p>${escapeHtml(t('today.emptyBody'))}</p>`;
+            <h3>${escapeHtml(t(pinned ? 'today.emptyTitleDay' : 'today.emptyTitle'))}</h3>
+            <p>${escapeHtml(t(pinned ? 'today.emptyBodyDay' : 'today.emptyBody'))}</p>`;
         list.appendChild(empty);
         updateTodayTotal();
         renderTodayPanel();
@@ -2854,7 +2921,7 @@ window.AppAuth = (function () {
    different things can never overwrite each other, and a device that
    comes back after a while pulls before it pushes.
    ============================================================ */
-const APP_VERSION = '2026-12-30l';   // bump together with the ?v= in index.html
+const APP_VERSION = '2026-12-30m';   // bump together with the ?v= in index.html
 
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBAVrbIyWA_omS79DNWjEpHwrj3ktTsPLg",

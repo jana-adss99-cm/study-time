@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F9F6FC">
+    <meta name="app-version" content="20261230n">
     <title>لوحة المتابعة | Study Workspace</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261230l">
+    <link rel="stylesheet" href="style.css?v=20261230n">
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
@@ -39,6 +40,71 @@
             .admin-table td:first-child { font-weight: 800; }
         }
         body.dark-mode .admin-badge { color: #06251F; }
+
+        /* ---- admin v20261230n: stats, toolbar, table polish ---- */
+        .admin-head { align-items: flex-start; }
+        .admin-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .admin-btn.primary { background: var(--baby-blue-dark); border-color: var(--baby-blue-dark); color: #fff; }
+        .admin-btn.primary:hover { background: var(--lavender-dark); border-color: var(--lavender-dark); color: #fff; }
+        .admin-btn[disabled] { opacity: .55; cursor: progress; }
+        .refresh-chip { display: inline-flex; align-items: center; gap: 7px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 50px; padding: 7px 12px; font-size: 12px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+        .refresh-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #55E6C1; flex: 0 0 auto; }
+        .refresh-chip.stale .dot { background: #E2C495; }
+        .refresh-chip.err .dot { background: #E29595; }
+        .refresh-chip.busy .dot { animation: adminPulse 1s infinite ease-in-out; }
+        @keyframes adminPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .45; } }
+        .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .stat-ico { width: 20px; height: 20px; flex: 0 0 auto; line-height: 1; }
+        .stat-ico svg { width: 20px; height: 20px; display: block; fill: none; stroke: var(--lavender-dark); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .admin-table td .val { display: block; min-width: 0; overflow-wrap: anywhere; }
+        .stat-body { min-width: 0; }
+        .stat-label { display: block; font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 2px; }
+        .stat-value { display: block; font-size: 20px; font-weight: 800; color: var(--text-main); line-height: 1.2; overflow-wrap: anywhere; }
+        .stat-sub { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .card-head h2 { margin-bottom: 0; }
+        .admin-alert { display: none; align-items: center; gap: 12px; flex-wrap: wrap; background: rgba(226, 149, 149, .13); border: 1px solid rgba(226, 149, 149, .5); border-radius: 16px; padding: 12px 14px; margin-bottom: 16px; }
+        .admin-alert.show { display: flex; }
+        .admin-alert p { font-size: 13px; font-weight: 800; color: #C97A7A; line-height: 1.6; flex: 1 1 220px; }
+        body.dark-mode .admin-alert p { color: #F0AFAF; }
+        .admin-alert button { border: 1px solid rgba(226, 149, 149, .6); background: transparent; color: #C97A7A; border-radius: 50px; padding: 7px 14px; font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
+        body.dark-mode .admin-alert button { color: #F0AFAF; }
+        .sort-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .sort-row label { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+        .sort-row select { font-family: inherit; font-size: 12px; font-weight: 800; color: var(--text-main); background: var(--bg-main); border: 1px solid var(--border); border-radius: 50px; padding: 7px 12px; cursor: pointer; outline: none; max-width: 100%; }
+        .admin-table th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+        .admin-table th.sortable:hover { color: var(--lavender-dark); }
+        .admin-table th.sorted { color: var(--lavender-dark); }
+        .admin-table th .arrow { font-size: 10px; margin-inline-start: 3px; }
+        .admin-table td.cell-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .admin-table td .sub { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+        .admin-table td.cell-user code { font-family: inherit; font-size: 12px; font-weight: 800; background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; padding: 2px 7px; }
+        .admin-empty { padding: 6px 2px 2px; line-height: 1.7; }
+        .admin-foot { text-align: center; color: var(--text-muted); font-size: 11px; font-weight: 700; margin-top: 8px; }
+        @media (max-width: 860px) {
+            .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .admin-wrap { padding: 18px 12px 48px; }
+            .admin-head h1 { font-size: 19px; }
+            .admin-actions { width: 100%; justify-content: flex-start; }
+            .admin-actions .admin-btn { flex: 1 1 auto; padding: 9px 12px; }
+            .refresh-chip { order: -1; width: 100%; justify-content: center; }
+            .stat-grid { gap: 10px; }
+            .stat-card { padding: 12px; gap: 9px; border-radius: 16px; }
+            .stat-value { font-size: 17px; }
+            .admin-card { padding: 16px 14px; border-radius: 18px; }
+            .admin-scroll { overflow-x: visible; }
+            .admin-table thead { display: none; }
+            .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
+            .admin-table tr { border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; background: var(--bg-main); }
+            .admin-table td { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; border: none; padding: 4px 0; font-size: 13px; text-align: end; overflow-wrap: anywhere; }
+            .admin-table td::before { content: attr(data-label); color: var(--text-muted); font-weight: 800; font-size: 12px; text-align: start; flex: 0 0 auto; }
+            .admin-table td.cell-time { white-space: normal; }
+            .admin-table td .sub { text-align: end; }
+            .sort-row select { flex: 1 1 auto; }
+        }
     </style>
 </head>
 <body class="admin-body app-locked">
@@ -64,27 +130,66 @@
                 <h1 id="aa-title">لوحة المتابعة</h1>
                 <p id="aa-sub">مين فتح الموقع وآخر نشاط</p>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="admin-btn" onclick="Admin.setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar')">عربي / EN</button>
-                <button class="admin-btn" onclick="Admin.toggleTheme()" id="aa-theme">الوضع الليلي</button>
-                <button class="admin-btn" onclick="Admin.refresh()" id="aa-refresh">تحديث</button>
-                <button class="admin-btn" onclick="Admin.signOut()" id="aa-out">خروج</button>
+            <div class="admin-actions">
+                <span class="refresh-chip" id="aa-chip"><span class="dot"></span><span id="aa-updated">—</span></span>
+                <button type="button" class="admin-btn primary" onclick="Admin.refresh()" id="aa-refresh">تحديث</button>
+                <button type="button" class="admin-btn" onclick="Admin.setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar')">عربي / EN</button>
+                <button type="button" class="admin-btn" onclick="Admin.toggleTheme()" id="aa-theme">الوضع الليلي</button>
+                <button type="button" class="admin-btn" onclick="Admin.signOut()" id="aa-out">خروج</button>
+            </div>
+        </div>
+
+        <div class="admin-alert" id="aa-alert">
+            <p id="aa-alert-text"></p>
+            <button type="button" onclick="Admin.refresh()" id="aa-retry">إعادة المحاولة</button>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <span class="stat-ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <div class="stat-body">
+                    <span class="stat-label" id="aa-s1-label">إجمالي الزيارات</span>
+                    <strong class="stat-value" id="aa-s1">0</strong>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                <div class="stat-body">
+                    <span class="stat-label" id="aa-s2-label">عدد المستخدمين</span>
+                    <strong class="stat-value" id="aa-s2">0</strong>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                <div class="stat-body">
+                    <span class="stat-label" id="aa-s3-label">آخر زيارة</span>
+                    <strong class="stat-value" id="aa-s3">—</strong>
+                    <span class="stat-sub" id="aa-s3-sub"></span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg></span>
+                <div class="stat-body">
+                    <span class="stat-label" id="aa-s4-label">نشط دلوقتي</span>
+                    <strong class="stat-value" id="aa-s4">0</strong>
+                </div>
             </div>
         </div>
 
         <div class="admin-card">
-            <h2><span id="aa-now">جلسات نشطة دلوقتي</span> <span class="admin-badge" id="aa-now-count">0</span></h2>
-            <div class="admin-scroll"><table class="admin-table" id="aa-now-table"></table></div>
-            <p class="admin-empty" id="aa-now-empty" style="display:none;">مفيش حد فاتح الموقع دلوقتي</p>
-        </div>
-
-        <div class="admin-card">
-            <h2 id="aa-recent">آخر 50 فتحة</h2>
+            <div class="card-head">
+                <h2 id="aa-recent">آخر الزيارات</h2>
+                <span class="admin-badge" id="aa-count">0</span>
+            </div>
+            <div class="sort-row">
+                <label for="aa-sort" id="aa-sort-label">ترتيب</label>
+                <select id="aa-sort" onchange="Admin.setSort(this.value)"></select>
+            </div>
             <div class="admin-scroll"><table class="admin-table" id="aa-table"></table></div>
             <p class="admin-empty" id="aa-empty" style="display:none;">لسه مفيش زيارات مسجلة</p>
         </div>
+        <p class="admin-foot" id="aa-ver">Study Workspace · v20261230n</p>
     </div>
-
 <script>
 (function () {
     const CONFIG = {
@@ -119,82 +224,254 @@
             errNet: 'No connection', errGeneric: 'Something went wrong — try again', loading: 'Checking…'
         }
     };
-    let lang = 'ar', auth = null, db = null, creating = false, timer = null, visits = [];
+    let lang = 'ar', auth = null, db = null, creating = false, visits = [], loading = false;
+    let errCode = '', lastLoadAt = 0, sortKey = 'openedAt', sortDir = 'desc';
+    let autoTimer = null, tickTimer = null;
+    const AUTO_MS = 12000, ACTIVE_MS = 90000, VERSION = '20261230n';
 
-    function t(k) { return (L[lang] || L.ar)[k] || k; }
+    try { if (localStorage.getItem('adminLang') === 'en') lang = 'en'; } catch (e) {}
+    try { if (localStorage.getItem('adminTheme') === 'dark') document.body.classList.add('dark-mode'); } catch (e) {}
+
+    /* extra strings on top of the ones already above */
+    const X = {
+        ar: {
+            sVisits: 'إجمالي الزيارات', sUsers: 'عدد المستخدمين', sLast: 'آخر زيارة', sActive: 'نشط دلوقتي',
+            recent: 'آخر الزيارات', updated: 'آخر تحديث', updating: 'بيحدّث…', noUpdate: 'لسه محصلش تحديث',
+            justNow: 'دلوقتي', agoSec: 'منذ {n} ث', agoMin: 'منذ {n} د', agoHour: 'منذ {n} س', agoDay: 'منذ {n} يوم',
+            retry: 'إعادة المحاولة', sortBy: 'ترتيب',
+            sortNewest: 'الأحدث الأول', sortOldest: 'الأقدم الأول', sortLastSeen: 'آخر نشاط أولاً',
+            sortDevice: 'الجهاز (أ-ي)', sortBrowser: 'المتصفح (أ-ي)', sortUser: 'المستخدم (أ-ي)',
+            errPerm: 'الحساب ده مش مسموح له يقرأ الزيارات. اعملي خروج وادخلي بحساب الأدمن.',
+            errNet: 'مفيش اتصال بالسيرفر. اتأكدي من النت وجرّبي تحديث تاني.',
+            errTimeout: 'السيرفر اتأخر في الرد. جرّبي تحديث تاني.',
+            errGeneric: 'حصل خطأ وأنا بجيب الزيارات.',
+            emptyErr: 'مفيش بيانات معروضة دلوقتي بسبب الخطأ اللي فوق.',
+            whoNone: 'زائر مش مسجل', screen: 'شاشة'
+        },
+        en: {
+            sVisits: 'Total visits', sUsers: 'Users', sLast: 'Last visit', sActive: 'Active now',
+            recent: 'Latest visits', updated: 'Last updated', updating: 'Updating…', noUpdate: 'No update yet',
+            justNow: 'just now', agoSec: '{n}s ago', agoMin: '{n}m ago', agoHour: '{n}h ago', agoDay: '{n}d ago',
+            retry: 'Try again', sortBy: 'Sort',
+            sortNewest: 'Newest first', sortOldest: 'Oldest first', sortLastSeen: 'Last activity first',
+            sortDevice: 'Device (A-Z)', sortBrowser: 'Browser (A-Z)', sortUser: 'User (A-Z)',
+            errPerm: 'This account is not allowed to read visits. Sign out and sign in with the admin account.',
+            errNet: 'Cannot reach the server. Check the connection and try again.',
+            errTimeout: 'The server took too long to answer. Try refreshing again.',
+            errGeneric: 'Something went wrong while loading visits.',
+            emptyErr: 'Nothing to show right now because of the error above.',
+            whoNone: 'Signed-out visitor', screen: 'Screen'
+        }
+    };
+    const COLS = [
+        { key: 'openedAt', label: 'time', time: true },
+        { key: 'device', label: 'device' },
+        { key: 'browser', label: 'browser' },
+        { key: 'user', label: 'who' },
+        { key: 'signedIn', label: 'signed' },
+        { key: 'lastSeen', label: 'last', time: true }
+    ];
+    const SORTS = [['openedAt:desc', 'sortNewest'], ['openedAt:asc', 'sortOldest'], ['lastSeen:desc', 'sortLastSeen'], ['device:asc', 'sortDevice'], ['browser:asc', 'sortBrowser'], ['user:asc', 'sortUser']];
+
+    function t(k) {
+        const x = (X[lang] || X.ar)[k];
+        if (x) return x;
+        return (L[lang] || L.ar)[k] || k;
+    }
+    function fill(s, n) { return String(s).replace('{n}', n); }
     function el(id) { return document.getElementById(id); }
+    function setText(id, v) { const e = el(id); if (e && e.textContent !== String(v)) e.textContent = String(v); }
     function msg(text, bad) { const m = el('al-msg'); if (m) { m.textContent = text || ''; m.style.color = bad ? '#E29595' : 'var(--text-muted)'; } }
     function emailFor(u) { return ADMIN_USERS[String(u || '').trim().toLowerCase()] || null; }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function loc() { return lang === 'ar' ? 'ar-EG' : 'en-GB'; }
+    function fmtTime(ts) { if (!ts) return '—'; try { return new Date(Number(ts)).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; } }
+    function fmtDay(ts) { if (!ts) return ''; try { return new Date(Number(ts)).toLocaleDateString(loc(), { day: '2-digit', month: '2-digit' }); } catch (e) { return ''; } }
+    function rel(ts) {
+        if (!ts) return '';
+        const d = Date.now() - Number(ts);
+        if (d < 45000) return t('justNow');
+        if (d < 3600000) return fill(t('agoMin'), Math.round(d / 60000));
+        if (d < 86400000) return fill(t('agoHour'), Math.round(d / 3600000));
+        return fill(t('agoDay'), Math.round(d / 86400000));
+    }
+    function shortUid(uid) { return uid ? '…' + String(uid).slice(-6) : ''; }
 
     function paint() {
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-        el('al-title').textContent = t('title');
-        el('al-sub').textContent = creating ? t('createSub') : t('sub');
+        setText('al-title', t('title'));
+        setText('al-sub', creating ? t('createSub') : t('sub'));
         el('al-user').placeholder = t('user');
         el('al-pass').placeholder = t('pass');
         el('al-pass2').placeholder = t('pass2');
-        el('al-submit').textContent = creating ? t('create') : t('login');
+        setText('al-submit', creating ? t('create') : t('login'));
         el('al-pass2-wrap').style.display = creating ? 'block' : 'none';
-        el('aa-title').textContent = t('title');
-        el('aa-sub').textContent = lang === 'ar' ? 'مين فتح الموقع وآخر نشاط' : 'Who opened the site, and their last activity';
-        el('aa-now').textContent = t('now');
-        el('aa-recent').textContent = t('recent');
-        el('aa-now-empty').textContent = t('none');
-        el('aa-empty').textContent = t('empty');
-        el('aa-refresh').textContent = t('refresh');
-        el('aa-out').textContent = t('out');
-        el('aa-theme').textContent = document.body.classList.contains('dark-mode') ? t('light') : t('dark');
+        setText('aa-title', t('title'));
+        setText('aa-sub', lang === 'ar' ? 'مين فتح الموقع وآخر نشاط' : 'Who opened the site, and their last activity');
+        setText('aa-s1-label', t('sVisits'));
+        setText('aa-s2-label', t('sUsers'));
+        setText('aa-s3-label', t('sLast'));
+        setText('aa-s4-label', t('sActive'));
+        setText('aa-recent', t('recent'));
+        setText('aa-sort-label', t('sortBy'));
+        setText('aa-refresh', t('refresh'));
+        setText('aa-out', t('out'));
+        setText('aa-retry', t('retry'));
+        setText('aa-theme', document.body.classList.contains('dark-mode') ? t('light') : t('dark'));
+        setText('aa-empty', errCode ? t('emptyErr') : t('empty'));
+        if (el('aa-ver')) el('aa-ver').textContent = 'Study Workspace · v' + VERSION;
+        if (errCode) setText('aa-alert-text', errText(errCode));
+        buildSort();
         render();
+        updateChip();
     }
 
-    function fmt(ts) {
-        if (!ts) return '—';
-        const d = new Date(Number(ts));
-        const loc = lang === 'ar' ? 'ar-EG' : 'en-GB';
-        return d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+    function model(v) {
+        return {
+            id: v.id,
+            openedAt: Number(v.openedAt) || 0,
+            lastSeen: Number(v.lastSeen) || 0,
+            device: v.device || '',
+            browser: v.browser || '',
+            screen: v.screen || '',
+            signedIn: !!v.signedIn,
+            uid: v.uid || ''
+        };
     }
-
-    function render() {
-        const now = Date.now();
-        const active = visits.filter(function (v) { return (Number(v.lastSeen) || 0) > now - 90000; });
-        el('aa-now-count').textContent = active.length;
-        el('aa-now-table').innerHTML = active.length ? table(active, true) : '';
-        el('aa-now-empty').style.display = active.length ? 'none' : 'block';
-        const recent = visits.slice(0, 50);
-        el('aa-table').innerHTML = recent.length ? table(recent, false) : '';
-        el('aa-empty').style.display = recent.length ? 'none' : 'block';
+    function cmpRows(a, b) {
+        const key = sortKey === 'signedIn' ? 'signedIn' : sortKey;
+        let r = 0;
+        if (key === 'openedAt' || key === 'lastSeen') r = a[key] - b[key];
+        else if (key === 'signedIn') r = (a.signedIn ? 1 : 0) - (b.signedIn ? 1 : 0);
+        else if (key === 'user') r = String(a.uid).localeCompare(String(b.uid));
+        else r = String(a[key] || '').localeCompare(String(b[key] || ''), lang === 'ar' ? 'ar' : 'en');
+        if (r === 0) r = b.openedAt - a.openedAt;
+        return sortDir === 'asc' ? r : -r;
     }
-
-    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-
-    function table(rows, activeOnly) {
-        const head = '<thead><tr><th>' + t('time') + '</th><th>' + t('device') + '</th><th>' + t('browser') + '</th><th>' + t('signed') + '</th><th>' + t('last') + '</th></tr></thead><tbody>';
-        const body = rows.map(function (v) {
-            const signed = v.signedIn ? '<span class="pill-on">' + t('yes') + '</span>' : '<span class="pill-off">' + t('no') + '</span>';
+    function uniqueUsers(rows) {
+        const s = {};
+        let n = 0;
+        rows.forEach(function (r) { if (r.uid && !s[r.uid]) { s[r.uid] = 1; n++; } });
+        return n;
+    }
+    function arrow(key) {
+        if (key !== sortKey) return '';
+        return '<span class="arrow">' + (sortDir === 'asc' ? '▲' : '▼') + '</span>';
+    }
+    function tableHTML(rows) {
+        const head = '<thead><tr>' + COLS.map(function (c) {
+            return '<th class="sortable' + (c.key === sortKey ? ' sorted' : '') + '" data-key="' + c.key + '">' + t(c.label) + arrow(c.key) + '</th>';
+        }).join('') + '</tr></thead>';
+        const body = rows.map(function (r) {
+            const signed = r.signedIn ? '<span class="pill-on">' + t('yes') + '</span>' : '<span class="pill-off">' + t('no') + '</span>';
+            const who = r.uid ? '<code title="' + esc(r.uid) + '">' + esc(shortUid(r.uid)) + '</code>' : '<span class="pill-off">' + t('whoNone') + '</span>';
+            const dev = esc(r.device || '—') + (r.screen ? '<span class="sub">' + t('screen') + ' ' + esc(r.screen) + '</span>' : '');
+            const opened = fmtDay(r.openedAt) + ' · ' + fmtTime(r.openedAt) + '<span class="sub">' + rel(r.openedAt) + '</span>';
+            const last = fmtTime(r.lastSeen) + '<span class="sub">' + rel(r.lastSeen) + '</span>';
+            const cell = function (cls, label, inner) {
+                return '<td' + (cls ? ' class="' + cls + '"' : '') + ' data-label="' + label + '"><span class="val">' + inner + '</span></td>';
+            };
             return '<tr>' +
-                '<td data-label="' + t('time') + '">' + fmt(v.openedAt) + '</td>' +
-                '<td data-label="' + t('device') + '">' + esc(v.device || '—') + '</td>' +
-                '<td data-label="' + t('browser') + '">' + esc(v.browser || '—') + '</td>' +
-                '<td data-label="' + t('signed') + '">' + signed + '</td>' +
-                '<td data-label="' + t('last') + '">' + fmt(v.lastSeen) + '</td></tr>';
+                cell('cell-time', t('time'), opened) +
+                cell('', t('device'), dev) +
+                cell('', t('browser'), esc(r.browser || '—')) +
+                cell('cell-user', t('who'), who) +
+                cell('', t('signed'), signed) +
+                cell('cell-time', t('last'), last) + '</tr>';
         }).join('');
-        return head + body + '</tbody>';
+        return head + '<tbody>' + body + '</tbody>';
     }
-
-    async function load() {
-        try {
-            const snap = await db.collection('visits').get();
-            visits = [];
-            snap.forEach(function (d) { const v = d.data() || {}; v.id = d.id; visits.push(v); });
-            visits.sort(function (a, b) { return (Number(b.openedAt) || 0) - (Number(a.openedAt) || 0); });
-            el('admin-app').style.display = 'block';
-            el('admin-login').style.display = 'none';
-            document.body.classList.remove('app-locked');
-            render();
-        } catch (e) {
-            msg(t('notAdmin'), true);
+    function render() {
+        if (!el('aa-table')) return;
+        const now = Date.now();
+        const rows = visits.map(model).sort(cmpRows);
+        setText('aa-count', rows.length);
+        setText('aa-s1', rows.length);
+        setText('aa-s2', uniqueUsers(rows));
+        let last = 0;
+        rows.forEach(function (r) { const v = r.lastSeen || r.openedAt; if (v > last) last = v; });
+        setText('aa-s3', last ? fmtTime(last) : '—');
+        setText('aa-s3-sub', last ? fmtDay(last) + ' · ' + rel(last) : '');
+        setText('aa-s4', rows.filter(function (r) { return r.lastSeen > now - ACTIVE_MS; }).length);
+        const html = rows.length ? tableHTML(rows) : '';
+        if (el('aa-table').innerHTML !== html) el('aa-table').innerHTML = html;
+        el('aa-empty').style.display = rows.length ? 'none' : 'block';
+        setText('aa-empty', errCode ? t('emptyErr') : t('empty'));
+        buildSort();
+    }
+    function buildSort() {
+        const sel = el('aa-sort');
+        if (!sel) return;
+        const cur = sortKey + ':' + sortDir;
+        const list = SORTS.slice();
+        if (!list.some(function (o) { return o[0] === cur; })) {
+            const col = COLS.filter(function (c) { return c.key === sortKey; })[0];
+            list.unshift([cur, null, (col ? t(col.label) : sortKey) + (sortDir === 'asc' ? ' ▲' : ' ▼')]);
         }
+        const html = list.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1] ? t(o[1]) : o[2]) + '</option>'; }).join('');
+        if (sel.innerHTML !== html) sel.innerHTML = html;
+        sel.value = cur;
+    }
+    function updateChip() {
+        const chip = el('aa-chip');
+        if (!chip) return;
+        const cls = 'refresh-chip' + (loading ? ' busy' : errCode ? ' err' : (Date.now() - lastLoadAt > AUTO_MS * 3 ? ' stale' : ''));
+        if (chip.className !== cls) chip.className = cls;
+        const text = loading ? t('updating') : lastLoadAt ? t('updated') + ' ' + fmtTime(lastLoadAt) + ' · ' + rel(lastLoadAt) : t('noUpdate');
+        setText('aa-updated', text);
+    }
+    function errText(code) {
+        const c = String(code || '');
+        if (c.indexOf('permission') >= 0 || c.indexOf('unauthenticated') >= 0) return t('errPerm');
+        if (c.indexOf('unavailable') >= 0 || c.indexOf('network') >= 0 || c.indexOf('offline') >= 0) return t('errNet');
+        if (c.indexOf('timeout') >= 0 || c.indexOf('deadline') >= 0) return t('errTimeout');
+        return t('errGeneric');
+    }
+    function showAlert(text) {
+        const a = el('aa-alert');
+        if (!a) return;
+        setText('aa-alert-text', text);
+        a.classList.add('show');
+    }
+    function hideAlert() { const a = el('aa-alert'); if (a) a.classList.remove('show'); }
+
+    function showApp() {
+        el('admin-app').style.display = 'block';
+        el('admin-login').style.display = 'none';
+        document.body.classList.remove('app-locked');
+    }
+    function load() {
+        if (!db || loading) return Promise.resolve();
+        loading = true;
+        const btn = el('aa-refresh');
+        if (btn) btn.disabled = true;
+        updateChip();
+        let timer = null;
+        const timeout = new Promise(function (_, rej) {
+            timer = setTimeout(function () { rej({ code: 'timeout' }); }, 15000);
+        });
+        return Promise.race([db.collection('visits').limit(500).get(), timeout]).then(function (snap) {
+            const rows = [];
+            snap.forEach(function (d) { const v = d.data() || {}; v.id = d.id; rows.push(v); });
+            visits = rows;
+            errCode = '';
+            lastLoadAt = Date.now();
+            hideAlert();
+            showApp();
+            loading = false;
+            if (btn) btn.disabled = false;
+            render();
+            updateChip();
+        }).catch(function (e) {
+            loading = false;
+            if (btn) btn.disabled = false;
+            errCode = (e && (e.code || e.message)) || 'error';
+            showApp();
+            showAlert(errText(errCode));
+            render();
+            updateChip();
+        }).then(function () { if (timer) clearTimeout(timer); });
     }
 
     function checkAdmin(user) {
@@ -233,6 +510,7 @@
         auth.onAuthStateChanged(function (user) {
             if (user && !user.isAnonymous) { checkAdmin(user); }
             else {
+                visits = []; lastLoadAt = 0; errCode = ''; hideAlert();
                 el('admin-app').style.display = 'none';
                 el('admin-login').style.display = 'flex';
                 document.body.classList.add('app-locked');
@@ -241,18 +519,55 @@
                 }).catch(function () { creating = false; paint(); });
             }
         });
-        el('al-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
-        el('al-pass2').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
-        setInterval(function () { if (el('admin-app').style.display !== 'none') load(); }, 30000);
+        const key = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+        el('al-pass').addEventListener('keydown', key);
+        el('al-pass2').addEventListener('keydown', key);
+        const tbl = el('aa-table');
+        if (tbl) tbl.addEventListener('click', function (e) {
+            const th = e.target.closest ? e.target.closest('th[data-key]') : null;
+            if (th) Admin.sortBy(th.getAttribute('data-key'));
+        });
+        autoTimer = setInterval(function () {
+            if (document.hidden) return;
+            if (el('admin-app').style.display === 'none') return;
+            load();
+        }, AUTO_MS);
+        tickTimer = setInterval(function () { if (el('admin-app').style.display !== 'none') { updateChip(); render(); } }, 15000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && el('admin-app').style.display !== 'none' && db) load();
+        });
+        window.addEventListener('online', function () { if (db) load(); });
         paint();
     }
 
     window.Admin = {
         submit: submit,
         refresh: function () { if (db) load(); },
+        sortBy: function (k) {
+            if (!k) return;
+            if (k === sortKey) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+            else { sortKey = k; sortDir = (k === 'openedAt' || k === 'lastSeen' || k === 'signedIn') ? 'desc' : 'asc'; }
+            buildSort();
+            render();
+        },
+        setSort: function (v) {
+            const p = String(v || '').split(':');
+            if (!p[0]) return;
+            sortKey = p[0];
+            sortDir = p[1] === 'asc' ? 'asc' : 'desc';
+            render();
+        },
         signOut: function () { if (auth) auth.signOut(); },
-        toggleTheme: function () { document.body.classList.toggle('dark-mode'); paint(); },
-        setLang: function (l) { lang = l === 'en' ? 'en' : 'ar'; paint(); }
+        toggleTheme: function () {
+            document.body.classList.toggle('dark-mode');
+            try { localStorage.setItem('adminTheme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); } catch (e) {}
+            paint();
+        },
+        setLang: function (l) {
+            lang = l === 'en' ? 'en' : 'ar';
+            try { localStorage.setItem('adminLang', lang); } catch (e) {}
+            paint();
+        }
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

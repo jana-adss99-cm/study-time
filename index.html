@@ -15,12 +15,12 @@
         } catch (e) {}
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261230l">
+    <link rel="stylesheet" href="style.css?v=20261230m">
     <!-- Firebase (compat build: plain scripts, no build step needed on GitHub Pages) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-    <script src="script.js?v=20261230l" defer></script>
+    <script src="script.js?v=20261230m" defer></script>
 </head>
 <body class="app-locked">
 
@@ -352,13 +352,23 @@
     <div id="view5" class="view">
         <div class="today-header fade-in-up">
             <div class="today-head-main">
-                <h2 data-i18n="today.title">Today</h2>
+                <h2 id="today-title">Today</h2>
                 <p class="today-date" id="today-date"></p>
             </div>
             <div class="today-total-pill">
                 <span class="today-total-label" data-i18n="today.studied">Studied today</span>
                 <span class="today-total-value" id="today-total">0m</span>
             </div>
+        </div>
+        <div class="today-daybar fade-in-up" id="today-daybar" role="group" data-i18n-title="today.pickDayTitle" title="Pick the day you are looking at">
+            <button type="button" class="today-day-chip today-day-reset" data-day="auto" aria-pressed="true" onclick="setTodayViewDay('auto')" data-i18n="today.pickToday">Today</button>
+            <button type="button" class="today-day-chip" data-day="saturday" aria-pressed="false" onclick="setTodayViewDay('saturday')" data-i18n="day.sat">Saturday</button>
+            <button type="button" class="today-day-chip" data-day="sunday" aria-pressed="false" onclick="setTodayViewDay('sunday')" data-i18n="day.sun">Sunday</button>
+            <button type="button" class="today-day-chip" data-day="monday" aria-pressed="false" onclick="setTodayViewDay('monday')" data-i18n="day.mon">Monday</button>
+            <button type="button" class="today-day-chip" data-day="tuesday" aria-pressed="false" onclick="setTodayViewDay('tuesday')" data-i18n="day.tue">Tuesday</button>
+            <button type="button" class="today-day-chip" data-day="wednesday" aria-pressed="false" onclick="setTodayViewDay('wednesday')" data-i18n="day.wed">Wednesday</button>
+            <button type="button" class="today-day-chip" data-day="thursday" aria-pressed="false" onclick="setTodayViewDay('thursday')" data-i18n="day.thu">Thursday</button>
+            <button type="button" class="today-day-chip" data-day="friday" aria-pressed="false" onclick="setTodayViewDay('friday')" data-i18n="day.fri">Friday</button>
         </div>
         <div id="today-timer-panel" class="today-timer-panel" hidden aria-live="polite">
             <div class="tp-main">
