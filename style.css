@@ -645,3 +645,46 @@ body.dark-mode .today-group-head.manual-open { background: var(--subj-tint, var(
     .nav-buttons { flex-wrap: wrap; }
     .nav-buttons button { padding: 6px 7px; font-size: 12.5px; }
 }
+
+/* ============================================================
+   Cloud sync indicator (small, quiet, bottom-start corner)
+   ============================================================ */
+.sync-pill {
+    position: fixed;
+    inset-inline-start: 12px;
+    bottom: 12px;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 50px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--text-muted);
+    opacity: 0.88;
+    pointer-events: none;
+    transition: color 0.3s ease, border-color 0.3s ease, opacity 0.3s ease, background-color 0.4s ease;
+}
+.sync-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    transition: background-color 0.3s ease;
+}
+.sync-pill[data-state="synced"] .sync-dot { background: #55E6C1; }
+.sync-pill[data-state="syncing"] .sync-dot { background: var(--lavender-dark); animation: syncPulse 1.5s ease-in-out infinite; }
+.sync-pill[data-state="offline"] .sync-dot { background: var(--baby-blue-dark); }
+.sync-pill[data-state="error"] .sync-dot { background: #E29595; }
+body.dark-mode .sync-pill { background: rgba(28, 28, 36, 0.92); }
+@keyframes syncPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.72); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sync-pill[data-state="syncing"] .sync-dot { animation: none; }
+}
