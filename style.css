@@ -55,6 +55,9 @@ nav button:hover { color: var(--lavender-dark); transform: translateY(-2px); bac
 nav button.active { background-color: var(--lavender-light); color: var(--text-main); border-color: var(--border); box-shadow: var(--shadow-sm); transform: scale(1.05); }
 nav button.theme-btn { border: 1px dashed var(--border); flex-shrink: 0; }
 nav button.theme-btn:hover { background-color: var(--bg-main); transform: rotate(5deg) scale(1.05); }
+/* log out: same pill as Mode / Dark Mode, with a quiet warning tint on hover */
+nav button.logout-btn { border-color: rgba(226, 149, 149, 0.55); white-space: nowrap; }
+nav button.logout-btn:hover { color: #E29595; border-color: #E29595; background-color: var(--bg-main); transform: translateY(-2px); }
 
 .view { display: none; padding: 30px 20px; max-width: 1440px; margin: 0 auto; }
 .view.active { display: block; animation: fadeInUp 0.4s var(--bounce) forwards; }
@@ -715,6 +718,14 @@ body.dark-mode .auth-screen { background: linear-gradient(160deg, var(--lavender
 .auth-logo { font-size: 40px; line-height: 1; margin-bottom: 8px; }
 .auth-title { color: var(--text-main); font-size: 23px; font-weight: 800; margin-bottom: 6px; }
 .auth-sub { color: var(--text-muted); font-size: 14px; font-weight: 600; margin-bottom: 22px; }
+.auth-tabs { display: flex; gap: 8px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 16px; }
+.auth-tab {
+    flex: 1; border: none; background: transparent; color: var(--text-muted); font-family: inherit;
+    font-weight: 800; font-size: 13px; padding: 10px 6px; border-radius: 11px; cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+}
+.auth-tab.active { background: var(--surface); color: var(--text-main); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+.auth-tab[hidden] { display: none; }
 .auth-card .input-group { margin-bottom: 14px; }
 .auth-card input {
     width: 100%; padding: 15px; border: 2px solid var(--border); border-radius: 14px;

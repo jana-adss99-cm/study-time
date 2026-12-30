@@ -15,12 +15,12 @@
         } catch (e) {}
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261230h">
+    <link rel="stylesheet" href="style.css?v=20261230l">
     <!-- Firebase (compat build: plain scripts, no build step needed on GitHub Pages) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-    <script src="script.js?v=20261230h" defer></script>
+    <script src="script.js?v=20261230l" defer></script>
 </head>
 <body class="app-locked">
 
@@ -32,6 +32,10 @@
             <div class="auth-logo">🎓</div>
             <h2 class="auth-title" data-i18n="auth.title">Study Workspace</h2>
             <p class="auth-sub" id="auth-sub" data-i18n="auth.sub">Sign in to open your workspace</p>
+            <div class="auth-tabs" id="auth-tabs" role="tablist">
+                <button type="button" id="auth-tab-login" class="auth-tab active" role="tab" aria-selected="true" data-i18n="auth.tabLogin" onclick="AppAuth.setMode('login')">Sign in</button>
+                <button type="button" id="auth-tab-create" class="auth-tab" hidden role="tab" aria-selected="false" data-i18n="auth.tabCreate" onclick="AppAuth.setMode('create')">Create account</button>
+            </div>
             <form id="auth-form" onsubmit="return false;" autocomplete="on">
                 <div class="input-group">
                     <input id="auth-user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" data-i18n-ph="auth.user" placeholder="Username">
@@ -90,6 +94,7 @@
             </div>
             <button onclick="resetDeviceChoice()" class="theme-btn" data-i18n-title="nav.modeTitle" title="Change Device Mode"><span data-i18n="nav.mode">⚙️ Mode</span></button>
             <button id="theme-toggle" onclick="toggleTheme()" class="theme-btn">Dark Mode</button>
+            <button type="button" id="logout-btn" class="theme-btn logout-btn" onclick="AppAuth.signOut()" data-i18n="auth.logout" data-i18n-title="auth.logout" title="Log out">Log out</button>
         </div>
     </nav>
 

@@ -23,7 +23,7 @@ const I18N = {
         'auth.createSub': 'First time here? Choose a password',
         'auth.user': 'Username', 'auth.pass': 'Password', 'auth.pass2': 'Password again',
         'auth.login': 'Sign in', 'auth.create': 'Create account', 'auth.loading': 'Checking…',
-        'auth.errUser': 'Wrong username', 'auth.errWrong': 'Wrong username or password',
+        'auth.errUser': 'Wrong username', 'auth.errWrong': 'Wrong password',
         'auth.errShort': 'Password must be at least 6 characters',
         'auth.errMismatch': 'The two passwords are not the same',
         'auth.errExists': 'This account already exists — sign in instead',
@@ -31,6 +31,8 @@ const I18N = {
         'auth.errNetwork': 'No connection — try again',
         'auth.errNotEnabled': 'Email sign-in is not enabled in Firebase yet',
         'auth.errGeneric': 'Something went wrong — try again',
+        'auth.tabLogin': 'Sign in', 'auth.tabCreate': 'Create account', 'auth.logout': 'Log out',
+        'auth.errNoUser': 'No account with this username yet — tap “Create account”',
         'sync.now': 'Sync now', 'sync.nowDone': 'Synced ✅', 'sync.nowFail': 'Sync failed — try again',
         'sync.nowOffline': 'No connection — will sync when it is back', 'sync.nowSetup': 'Firebase setup is incomplete',
         'device.title': 'Welcome to Workspace 🚀',
@@ -96,6 +98,8 @@ const I18N = {
         'toast.undo': 'Undo', 'toast.undone': 'Undone',
         'toast.backupDone': 'Backup downloaded! 📥',
         'toast.restored': 'Data restored! 🚀 Reloading...',
+        'toast.replaced': 'Tasks replaced — {n} tasks ✅',
+        'toast.replacedLocal': 'Saved on this device. The cloud syncs when the internet is back.',
         'toast.importError': 'Error loading file! ❌',
         'toast.savedToDash': 'Saved {time} to Dashboard! 🔥',
         'toast.timeUpStudy': "Time's up for Study! ⏰",
@@ -156,7 +160,7 @@ const I18N = {
         'auth.createSub': 'أول مرة؟ اختاري باسورد',
         'auth.user': 'اليوزر', 'auth.pass': 'الباسورد', 'auth.pass2': 'الباسورد تاني',
         'auth.login': 'دخول', 'auth.create': 'إنشاء الحساب', 'auth.loading': 'بنتأكد…',
-        'auth.errUser': 'اليوزر غلط', 'auth.errWrong': 'اليوزر أو الباسورد غلط',
+        'auth.errUser': 'اليوزر غلط', 'auth.errWrong': 'الباسورد غلط',
         'auth.errShort': 'الباسورد لازم 6 حروف على الأقل',
         'auth.errMismatch': 'الباسوردين مش زي بعض',
         'auth.errExists': 'الحساب موجود بالفعل — سجّلي دخول',
@@ -164,6 +168,8 @@ const I18N = {
         'auth.errNetwork': 'مفيش نت — حاولي تاني',
         'auth.errNotEnabled': 'تسجيل الدخول بالإيميل مش مفعّل في Firebase لسه',
         'auth.errGeneric': 'حصلت مشكلة — حاولي تاني',
+        'auth.tabLogin': 'تسجيل الدخول', 'auth.tabCreate': 'إنشاء حساب', 'auth.logout': 'تسجيل الخروج',
+        'auth.errNoUser': 'مفيش حساب باليوزر ده لسه — اضغطي «إنشاء حساب»',
         'sync.now': 'مزامنة الآن', 'sync.nowDone': 'اتزامن ✅', 'sync.nowFail': 'المزامنة فشلت — حاولي تاني',
         'sync.nowOffline': 'مفيش نت — هنزامن أول ما يرجع', 'sync.nowSetup': 'إعداد Firebase لسه ناقص',
         'device.title': 'أهلاً بيكي في مساحتك 🚀',
@@ -229,6 +235,8 @@ const I18N = {
         'toast.undo': 'رجوع', 'toast.undone': 'اتّرجع',
         'toast.backupDone': 'النسخة الاحتياطية اتنزلت 📥',
         'toast.restored': 'البيانات رجعت 🚀 بيعيد التحميل...',
+        'toast.replaced': 'تم استبدال المهام — {n} مهمة ✅',
+        'toast.replacedLocal': 'اتحفظ محليًا، والسحابة هتتزامن لما النت يرجع.',
         'toast.importError': 'فيه مشكلة في الملف ❌',
         'toast.savedToDash': 'اتسجل {time} في الإحصائيات 🔥',
         'toast.timeUpStudy': 'وقت المذاكرة خلص ⏰',
@@ -487,13 +495,21 @@ function exportData() {
     a.click(); showToast(t('toast.backupDone'));
 }
 
+function readImportedTasks(raw) {
+    if (raw == null) return null;
+    if (Array.isArray(raw)) return raw.slice();
+    try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+    } catch (e) { return null; }
+}
+
 function importData(event) {
     const file = event.target.files[0]; if(!file) return;
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
             const data = JSON.parse(e.target.result);
-            if(data.tasks) localStorage.setItem('studyTasks', data.tasks);
             if(data.stickies) {
                 localStorage.setItem('studyStickies_1', data.stickies);
                 localStorage.setItem('studyStickies', data.stickies);
@@ -515,9 +531,35 @@ function importData(event) {
             if(data.theme) localStorage.setItem('studyTheme', data.theme);
             if(data.device) localStorage.setItem('deviceMode', data.device);
             if(data.lang) localStorage.setItem(LANG_KEY, data.lang === 'ar' ? 'ar' : 'en');
-            showToast(t('toast.restored'));
-            try { localStorage.setItem('studySyncForcePush', '1'); } catch (e) {}
-            setTimeout(() => location.reload(), 1500);
+            // the tasks in the file replace the cloud list; they do not merge with it
+            const list = readImportedTasks(data.tasks);
+            if (list) {
+                const stamp = Date.now();
+                list.forEach(function (tk, i) {
+                    if (!tk || typeof tk !== 'object') return;
+                    if (tk.id == null) tk.id = 'task-' + (stamp + i);
+                    tk.updatedAt = stamp;            // the import is the newest edit there is
+                });
+                localStorage.setItem('studyTasks', JSON.stringify(list));
+            }
+            const finish = function (message, delay) {
+                showToast(message);
+                setTimeout(function () { location.reload(); }, delay || 1600);
+            };
+            const sync = window.StudySync;
+            if (!list || !sync || typeof sync.replaceTasks !== 'function') return finish(t('toast.restored'));
+            const keep = {};
+            list.forEach(function (tk) { if (tk && tk.id != null) keep[String(tk.id)] = true; });
+            const known = (typeof sync.knownTaskIds === 'function') ? sync.knownTaskIds() : [];
+            const gone = known.filter(function (id) { return !keep[String(id)]; });
+            sync.replaceTasks(list).then(function (res) {
+                if (res && res.ok) return finish(t('toast.replaced').replace('{n}', list.length));
+                sync.queueTaskReplace(gone);
+                finish(t('toast.replacedLocal'), 2200);
+            }).catch(function () {
+                sync.queueTaskReplace(gone);
+                finish(t('toast.replacedLocal'), 2200);
+            });
         } catch(err) { showToast(t('toast.importError')); }
     };
     reader.readAsText(file);
@@ -2611,22 +2653,47 @@ window.AppAuth = (function () {
         m.classList.toggle('error', !!isError);
     }
 
-    function setCreating(next) {
-        creating = next;
+    let accountExists = true;      // does the Firebase account exist yet?
+
+    function paintMode() {
+        const creatingNow = creating === true;
         const wrap = el('auth-pass2-wrap');
         const btn = el('auth-submit');
         const sub = el('auth-sub');
-        if (wrap) wrap.style.display = creating ? 'block' : 'none';
+        const tabLogin = el('auth-tab-login');
+        const tabCreate = el('auth-tab-create');
+        if (wrap) wrap.style.display = creatingNow ? 'block' : 'none';
         if (btn) {
-            btn.setAttribute('data-i18n', creating ? 'auth.create' : 'auth.login');
-            btn.textContent = t(creating ? 'auth.create' : 'auth.login');
+            btn.setAttribute('data-i18n', creatingNow ? 'auth.create' : 'auth.login');
+            btn.textContent = t(creatingNow ? 'auth.create' : 'auth.login');
         }
         if (sub) {
-            sub.setAttribute('data-i18n', creating ? 'auth.createSub' : 'auth.sub');
-            sub.textContent = t(creating ? 'auth.createSub' : 'auth.sub');
+            sub.setAttribute('data-i18n', creatingNow ? 'auth.createSub' : 'auth.sub');
+            sub.textContent = t(creatingNow ? 'auth.createSub' : 'auth.sub');
+        }
+        if (tabLogin) {
+            tabLogin.textContent = t('auth.tabLogin');
+            tabLogin.classList.toggle('active', !creatingNow);
+            tabLogin.setAttribute('aria-selected', creatingNow ? 'false' : 'true');
+        }
+        if (tabCreate) {
+            tabCreate.textContent = t('auth.tabCreate');
+            tabCreate.classList.toggle('active', creatingNow);
+            tabCreate.setAttribute('aria-selected', creatingNow ? 'true' : 'false');
+            tabCreate.hidden = accountExists && !creatingNow;   // offered only while there is no account
         }
         const p2 = el('auth-pass2');
-        if (p2 && !creating) p2.value = '';
+        if (p2 && !creatingNow) p2.value = '';
+    }
+
+    function setCreating(next) {
+        creating = next === true;
+        paintMode();
+    }
+
+    function setMode(mode) {
+        setMsg('');
+        setCreating(mode === 'create');
     }
 
     function showGate() {
@@ -2663,14 +2730,16 @@ window.AppAuth = (function () {
 
     /* first visit on a device: is the account already there? */
     function checkAccount() {
+        if (!auth) return;
         const email = ALLOWED.jana;
-        setMsg(t('auth.loading'));
         return auth.fetchSignInMethodsForEmail(email).then(function (methods) {
-            setMsg('');
-            setCreating(!methods || methods.length === 0);
+            accountExists = !!(methods && methods.length);
+            if (!accountExists && !creating) setMsg(t('auth.errNoUser'), false);
+            else setMsg('');
+            paintMode();
         }).catch(function () {
             setMsg('');
-            setCreating(false);
+            paintMode();
         });
     }
 
@@ -2690,10 +2759,23 @@ window.AppAuth = (function () {
         setMsg(t('auth.loading'));
 
         const done = function () { if (btn) btn.disabled = false; };
+        const codeOf = function (e) { return String((e && e.code) || ''); };
         const fail = function (e) {
             done();
+            const code = codeOf(e);
+            if (code.indexOf('email-already-in-use') >= 0) {   // signed up twice: sign in instead
+                accountExists = true;
+                setCreating(false);
+                setMsg(t('auth.errExists'), true);
+                return;
+            }
+            if (code.indexOf('user-not-found') >= 0) {          // no account yet: offer to create it
+                accountExists = false;
+                setCreating(true);
+                setMsg(t('auth.errNoUser'), true);
+                return;
+            }
             setMsg(t(errKey(e)), true);
-            if ((e && e.code || '').indexOf('email-already-in-use') >= 0) setCreating(false);
         };
 
         if (creating) {
@@ -2718,6 +2800,7 @@ window.AppAuth = (function () {
 
         auth = firebase.auth();
         showGate();
+        paintMode();
 
         try {
             auth.onAuthStateChanged(function (user) {
@@ -2741,15 +2824,20 @@ window.AppAuth = (function () {
         }
     }
 
+    /* log out: drop the session, then reload so the workspace closes on a clean
+       login screen (a reload also stops any running task timer from counting
+       while the gate is up, and re-reads the cloud on the next sign-in) */
     function signOut() {
         unlocked = false;
-        if (auth) auth.signOut();
         showGate();
         setCreating(false);
-        checkAccount();
+        setMsg(t('auth.loading'));
+        const back = function () { try { location.reload(); } catch (e) {} };
+        if (auth) Promise.resolve(auth.signOut()).then(back).catch(back);
+        else back();
     }
 
-    return { init: init, submit: submit, signOut: signOut, emailFor: emailFor };
+    return { init: init, submit: submit, signOut: signOut, emailFor: emailFor, setMode: setMode, paintMode: paintMode };
 })();
 
 /* ============================================================
@@ -2766,7 +2854,7 @@ window.AppAuth = (function () {
    different things can never overwrite each other, and a device that
    comes back after a while pulls before it pushes.
    ============================================================ */
-const APP_VERSION = '2026-12-30h';   // bump together with the ?v= in index.html
+const APP_VERSION = '2026-12-30l';   // bump together with the ?v= in index.html
 
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBAVrbIyWA_omS79DNWjEpHwrj3ktTsPLg",
@@ -2908,6 +2996,81 @@ window.StudySync = (function () {
         if (kind !== 'tasks' && kind !== 'stickies') return;
         const del = getDel();
         if (del[kind][String(id)] !== undefined) { delete del[kind][String(id)]; saveDel(del); }
+    }
+
+    /* ---------- replace: an import wipes the cloud list instead of merging into it ---------- */
+    function knownTaskIds() { return Object.keys(getSent().tasks || {}); }
+
+    /* one transaction: every task in `list` is written with u = now, every task the cloud
+       holds that is not in `list` gets an explicit tombstone with the same u. Devices that
+       still hold the old list then drop it, because a tombstone always wins. */
+    async function replaceTasks(list) {
+        if (!db) return { ok: false, reason: 'setup', removed: [] };
+        if (!navigator.onLine) return { ok: false, reason: 'offline', removed: [] };
+        const now = nowTs();
+        const keep = {}, order = [];
+        (list || []).forEach(function (tk) {
+            if (!tk || tk.id == null) return;
+            const id = String(tk.id);
+            if (keep[id]) return;
+            keep[id] = tk;
+            order.push(id);
+        });
+        const docRef = db.collection(MAIN_COL).doc(MAIN_DOC);
+        const removed = [];
+        const work = function (tx) {
+            removed.length = 0;
+            return tx.get(docRef).then(function (snap) {
+                const cur = (snap && snap.exists) ? (snap.data() || {}) : {};
+                const ct = cur.tasks || {};
+                const tomb = Object.assign({}, cur.deleted || {});
+                const patchTasks = {};
+                Object.keys(keep).forEach(function (id) { patchTasks[id] = { v: keep[id], u: now }; });
+                Object.keys(ct).forEach(function (id) {
+                    if (id === 'v' || id === 'ts') return;
+                    const cell = ct[id];
+                    if (!cell || !cell.v || cell.v.id == null) return;
+                    if (keep[id]) return;
+                    patchTasks[id] = deleteField();
+                    tomb[id] = now;
+                    removed.push(id);
+                });
+                return tx.set(docRef, { tasks: patchTasks, deleted: tomb, order: order }, { merge: true });
+            });
+        };
+        try {
+            if (typeof db.runTransaction === 'function') await db.runTransaction(work);
+            else await work({ get: function (r) { return r.get({ source: 'server' }); }, set: function (r, d, o) { return r.set(d, o); } });
+        } catch (e) {
+            return { ok: false, reason: isPermErr(e) ? 'permission' : 'failed', removed: removed };
+        }
+        const sent = getSent();
+        const del = getDel();
+        Object.keys(keep).forEach(function (id) {
+            sent.tasks[id] = hashOf(keep[id]);
+            CLOUD_U.tasks[id] = now;
+            if (del.tasks[id] !== undefined) delete del.tasks[id];
+        });
+        removed.forEach(function (id) { delete sent.tasks[id]; CLOUD_U.tasks[id] = now; delete del.tasks[id]; });
+        sent.order = order.join('|');
+        saveSent(sent);
+        saveDel(del);
+        return { ok: true, removed: removed };
+    }
+
+    /* no network: remember the same replace locally so the next flush sends it */
+    function queueTaskReplace(removedIds) {
+        const now = nowTs();
+        const sent = getSent();
+        const del = getDel();
+        (removedIds || []).forEach(function (id) {
+            del.tasks[String(id)] = now;
+            delete sent.tasks[String(id)];
+        });
+        saveSent(sent);
+        saveDel(del);
+        dirtySet.tasks = true;
+        scheduleFlush();
     }
 
     function scheduleFlush() {
@@ -3712,6 +3875,9 @@ window.StudySync = (function () {
         flush: flush,
         start: start,
         forcePush: function () { lsSet(FORCE_KEY, '1'); },
+        replaceTasks: replaceTasks,
+        queueTaskReplace: queueTaskReplace,
+        knownTaskIds: knownTaskIds,
         pullNow: pullNow,
         version: function () { return APP_VERSION; }
     };
