@@ -19,6 +19,18 @@ const I18N = {
         'nav.darkMode': 'Dark Mode', 'nav.lightMode': 'Light Mode', 'nav.langTitle': 'Switch language',
         'sync.synced': 'Synced', 'sync.syncing': 'Syncing…', 'sync.offline': 'Offline',
         'sync.error': 'Setup needed', 'sync.boot': 'Sync',
+        'auth.title': 'Study Workspace', 'auth.sub': 'Sign in to open your workspace',
+        'auth.createSub': 'First time here? Choose a password',
+        'auth.user': 'Username', 'auth.pass': 'Password', 'auth.pass2': 'Password again',
+        'auth.login': 'Sign in', 'auth.create': 'Create account', 'auth.loading': 'Checking…',
+        'auth.errUser': 'Wrong username', 'auth.errWrong': 'Wrong username or password',
+        'auth.errShort': 'Password must be at least 6 characters',
+        'auth.errMismatch': 'The two passwords are not the same',
+        'auth.errExists': 'This account already exists — sign in instead',
+        'auth.errMany': 'Too many tries — wait a minute',
+        'auth.errNetwork': 'No connection — try again',
+        'auth.errNotEnabled': 'Email sign-in is not enabled in Firebase yet',
+        'auth.errGeneric': 'Something went wrong — try again',
         'sync.now': 'Sync now', 'sync.nowDone': 'Synced ✅', 'sync.nowFail': 'Sync failed — try again',
         'sync.nowOffline': 'No connection — will sync when it is back', 'sync.nowSetup': 'Firebase setup is incomplete',
         'device.title': 'Welcome to Workspace 🚀',
@@ -140,6 +152,18 @@ const I18N = {
         'nav.darkMode': 'الوضع الليلي', 'nav.lightMode': 'الوضع النهاري', 'nav.langTitle': 'تغيير اللغة',
         'sync.synced': 'متزامن', 'sync.syncing': 'بيزامن…', 'sync.offline': 'أوفلاين',
         'sync.error': 'محتاج إعداد', 'sync.boot': 'مزامنة',
+        'auth.title': 'مساحة المذاكرة', 'auth.sub': 'ادخلي عشان تفتحي مساحتك',
+        'auth.createSub': 'أول مرة؟ اختاري باسورد',
+        'auth.user': 'اليوزر', 'auth.pass': 'الباسورد', 'auth.pass2': 'الباسورد تاني',
+        'auth.login': 'دخول', 'auth.create': 'إنشاء الحساب', 'auth.loading': 'بنتأكد…',
+        'auth.errUser': 'اليوزر غلط', 'auth.errWrong': 'اليوزر أو الباسورد غلط',
+        'auth.errShort': 'الباسورد لازم 6 حروف على الأقل',
+        'auth.errMismatch': 'الباسوردين مش زي بعض',
+        'auth.errExists': 'الحساب موجود بالفعل — سجّلي دخول',
+        'auth.errMany': 'محاولات كتير — استني دقيقة',
+        'auth.errNetwork': 'مفيش نت — حاولي تاني',
+        'auth.errNotEnabled': 'تسجيل الدخول بالإيميل مش مفعّل في Firebase لسه',
+        'auth.errGeneric': 'حصلت مشكلة — حاولي تاني',
         'sync.now': 'مزامنة الآن', 'sync.nowDone': 'اتزامن ✅', 'sync.nowFail': 'المزامنة فشلت — حاولي تاني',
         'sync.nowOffline': 'مفيش نت — هنزامن أول ما يرجع', 'sync.nowSetup': 'إعداد Firebase لسه ناقص',
         'device.title': 'أهلاً بيكي في مساحتك 🚀',
@@ -339,12 +363,19 @@ function initApp() {
     applyLanguage();
     updateSwDisplay(); 
 
-    if (!deviceMode) {
-        document.getElementById('device-prompt').style.display = 'flex';
-    } else {
-        document.getElementById('device-prompt').style.display = 'none';
-        runWorkspace();
-    }
+    const startApp = function () {
+        if (!deviceMode) {
+            document.getElementById('device-prompt').style.display = 'flex';
+        } else {
+            document.getElementById('device-prompt').style.display = 'none';
+            runWorkspace();
+        }
+        if (window.StudySync && window.StudySync.start) window.StudySync.start();
+    };
+
+    if (window.VisitLog) window.VisitLog.start();
+    if (window.AppAuth) window.AppAuth.init(startApp);
+    else startApp();
 }
 
 function selectDevice(mode) {
@@ -2456,6 +2487,272 @@ function saveManualEntry() {
 /* kept for the older callers */
 function saveManualTime() { saveManualEntry(); }
 /* ============================================================
+   Visit log — one record per open, heartbeat while the tab lives.
+   Works before sign-in too, so the login screen itself is counted.
+   ============================================================ */
+window.VisitLog = (function () {
+    const COL = 'visits';
+    const HEARTBEAT_MS = 30000;
+    const WANT_IP = false;          // set true to also store the public IP (needs an outside service)
+
+    let db = null, docId = null, timer = null, signedIn = false, uid = null, started = false;
+
+    function rid() {
+        return 'v-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function browserName() {
+        const ua = navigator.userAgent || '';
+        if (/Edg\//.test(ua)) return 'Edge';
+        if (/OPR\//.test(ua)) return 'Opera';
+        if (/Chrome\//.test(ua) && !/Chromium/.test(ua)) return 'Chrome';
+        if (/Firefox\//.test(ua)) return 'Firefox';
+        if (/Safari\//.test(ua)) return 'Safari';
+        return 'Other';
+    }
+
+    function deviceName() {
+        const ua = navigator.userAgent || '';
+        const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+        if (/iPad|Tablet/i.test(ua)) return 'Tablet';
+        if (/iPhone/.test(ua)) return 'iPhone';
+        if (/Android/.test(ua)) return touch ? 'Android phone' : 'Android';
+        if (/Macintosh/.test(ua)) return 'Mac';
+        if (/Windows/.test(ua)) return 'Windows PC';
+        if (/Linux/.test(ua)) return 'Linux';
+        return touch ? 'Mobile' : 'Computer';
+    }
+
+    function payload() {
+        return {
+            openedAt: Date.now(),
+            lastSeen: Date.now(),
+            device: deviceName(),
+            browser: browserName(),
+            lang: (document.documentElement.lang || 'en'),
+            signedIn: signedIn,
+            uid: uid || null,
+            screen: (window.screen && window.screen.width ? window.screen.width + 'x' + window.screen.height : ''),
+            ua: (navigator.userAgent || '').slice(0, 300),
+            ip: null
+        };
+    }
+
+    function beat() {
+        if (!db || !docId) return;
+        const patch = { lastSeen: Date.now() };
+        db.collection(COL).doc(docId).set(patch, { merge: true }).catch(function () {});
+    }
+
+    function start() {
+        if (started) return;
+        started = true;
+        if (typeof firebase === 'undefined' || !firebase.firestore) return;
+        try {
+            if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+            db = firebase.firestore();
+        } catch (e) { return; }
+
+        docId = rid();
+        const data = payload();
+        const write = function () {
+            db.collection(COL).doc(docId).set(data, { merge: true }).catch(function () {});
+        };
+        write();
+
+        if (WANT_IP) {
+            fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); })
+                .then(function (j) { if (j && j.ip) db.collection(COL).doc(docId).set({ ip: j.ip }, { merge: true }).catch(function () {}); })
+                .catch(function () {});
+        }
+
+        timer = setInterval(function () { if (!document.hidden) beat(); }, HEARTBEAT_MS);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) beat(); });
+    }
+
+    function setUser(user) {
+        signedIn = !!(user && !user.isAnonymous);
+        uid = signedIn ? user.uid : null;
+        if (!db || !docId) return;
+        db.collection(COL).doc(docId).set({ signedIn: signedIn, uid: uid, lastSeen: Date.now() }, { merge: true }).catch(function () {});
+    }
+
+    return { start: start, setUser: setUser };
+})();
+
+/* ============================================================
+   Sign-in gate (Firebase Auth, email + password)
+   ------------------------------------------------------------
+   The whole app stays hidden until the account is signed in.
+   The username she types is mapped to a fixed internal email;
+   she never sees it.
+   ============================================================ */
+window.AppAuth = (function () {
+    const EMAIL_DOMAIN = '@study-time.app';
+    const ALLOWED = { jana: 'jana' + EMAIL_DOMAIN };   // usernames allowed to open the workspace
+
+    let auth = null;
+    let creating = false;
+    let unlocked = false;
+    let onReady = null;
+    let started = false;
+
+    function emailFor(name) {
+        const key = String(name || '').trim().toLowerCase();
+        return ALLOWED[key] || null;
+    }
+
+    function el(id) { return document.getElementById(id); }
+
+    function setMsg(text, isError) {
+        const m = el('auth-msg');
+        if (!m) return;
+        m.textContent = text || '';
+        m.classList.toggle('error', !!isError);
+    }
+
+    function setCreating(next) {
+        creating = next;
+        const wrap = el('auth-pass2-wrap');
+        const btn = el('auth-submit');
+        const sub = el('auth-sub');
+        if (wrap) wrap.style.display = creating ? 'block' : 'none';
+        if (btn) {
+            btn.setAttribute('data-i18n', creating ? 'auth.create' : 'auth.login');
+            btn.textContent = t(creating ? 'auth.create' : 'auth.login');
+        }
+        if (sub) {
+            sub.setAttribute('data-i18n', creating ? 'auth.createSub' : 'auth.sub');
+            sub.textContent = t(creating ? 'auth.createSub' : 'auth.sub');
+        }
+        const p2 = el('auth-pass2');
+        if (p2 && !creating) p2.value = '';
+    }
+
+    function showGate() {
+        const screen = el('auth-screen');
+        if (screen) screen.style.display = 'flex';
+        document.body.classList.add('app-locked');
+    }
+
+    function hideGate() {
+        const screen = el('auth-screen');
+        if (screen) screen.style.display = 'none';
+        document.body.classList.remove('app-locked');
+    }
+
+    function unlock() {
+        hideGate();
+        setMsg('');
+        if (!unlocked) {
+            unlocked = true;
+            if (onReady) onReady();
+        }
+    }
+
+    function errKey(e) {
+        const code = (e && e.code) || '';
+        if (code.indexOf('user-not-found') >= 0 || code.indexOf('wrong-password') >= 0 || code.indexOf('invalid-credential') >= 0 || code.indexOf('invalid-login') >= 0) return 'auth.errWrong';
+        if (code.indexOf('weak-password') >= 0) return 'auth.errShort';
+        if (code.indexOf('email-already-in-use') >= 0) return 'auth.errExists';
+        if (code.indexOf('too-many-requests') >= 0) return 'auth.errMany';
+        if (code.indexOf('network-request-failed') >= 0) return 'auth.errNetwork';
+        if (code.indexOf('operation-not-allowed') >= 0) return 'auth.errNotEnabled';
+        return 'auth.errGeneric';
+    }
+
+    /* first visit on a device: is the account already there? */
+    function checkAccount() {
+        const email = ALLOWED.jana;
+        setMsg(t('auth.loading'));
+        return auth.fetchSignInMethodsForEmail(email).then(function (methods) {
+            setMsg('');
+            setCreating(!methods || methods.length === 0);
+        }).catch(function () {
+            setMsg('');
+            setCreating(false);
+        });
+    }
+
+    function submit() {
+        const userInput = el('auth-user');
+        const passInput = el('auth-pass');
+        const pass2Input = el('auth-pass2');
+        if (!auth) { setMsg(t('auth.errNotEnabled'), true); return; }
+
+        const email = emailFor(userInput ? userInput.value : '');
+        if (!email) { setMsg(t('auth.errUser'), true); return; }
+        const pass = passInput ? passInput.value : '';
+        if (!pass || pass.length < 6) { setMsg(t('auth.errShort'), true); return; }
+
+        const btn = el('auth-submit');
+        if (btn) btn.disabled = true;
+        setMsg(t('auth.loading'));
+
+        const done = function () { if (btn) btn.disabled = false; };
+        const fail = function (e) {
+            done();
+            setMsg(t(errKey(e)), true);
+            if ((e && e.code || '').indexOf('email-already-in-use') >= 0) setCreating(false);
+        };
+
+        if (creating) {
+            if ((pass2Input ? pass2Input.value : '') !== pass) { done(); setMsg(t('auth.errMismatch'), true); return; }
+            auth.createUserWithEmailAndPassword(email, pass).then(function () { done(); }).catch(fail);
+        } else {
+            auth.signInWithEmailAndPassword(email, pass).then(function () { done(); }).catch(fail);
+        }
+    }
+
+    function init(readyCb) {
+        onReady = readyCb;
+        if (started) return;
+        started = true;
+
+        if (typeof firebase === 'undefined' || !firebase.auth) {
+            showGate();
+            setCreating(false);
+            setMsg(t('auth.errNetwork'), true);
+            return;
+        }
+
+        auth = firebase.auth();
+        showGate();
+
+        try {
+            auth.onAuthStateChanged(function (user) {
+                if (window.VisitLog) window.VisitLog.setUser(user);
+                if (user && !user.isAnonymous) { unlock(); return; }
+                showGate();
+                if (user && user.isAnonymous) auth.signOut();   // drop the old anonymous session
+                if (!creating) checkAccount();
+            });
+        } catch (e) {
+            setMsg(t('auth.errGeneric'), true);
+        }
+
+        const form = el('auth-form');
+        if (form) {
+            form.addEventListener('submit', function (ev) { ev.preventDefault(); submit(); });
+            ['auth-user', 'auth-pass', 'auth-pass2'].forEach(function (id) {
+                const input = el(id);
+                if (input) input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submit(); } });
+            });
+        }
+    }
+
+    function signOut() {
+        unlocked = false;
+        if (auth) auth.signOut();
+        showGate();
+        setCreating(false);
+        checkAccount();
+    }
+
+    return { init: init, submit: submit, signOut: signOut, emailFor: emailFor };
+})();
+
+/* ============================================================
    Cloud sync (Firebase Firestore) — mobile ⇄ laptop
    ------------------------------------------------------------
    Local-first: localStorage is what the app runs on.
@@ -2469,7 +2766,7 @@ function saveManualTime() { saveManualEntry(); }
    different things can never overwrite each other, and a device that
    comes back after a while pulls before it pushes.
    ============================================================ */
-const APP_VERSION = '2026-12-30f';   // bump together with the ?v= in index.html
+const APP_VERSION = '2026-12-30h';   // bump together with the ?v= in index.html
 
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyBAVrbIyWA_omS79DNWjEpHwrj3ktTsPLg",
@@ -3289,19 +3586,20 @@ window.StudySync = (function () {
     function initFirebase() {
         if (typeof firebase === 'undefined' || !firebase.initializeApp) return Promise.resolve(false);
         try {
-            firebase.initializeApp(FIREBASE_CONFIG);
+            if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
             db = firebase.firestore();
         } catch (e) { db = null; return Promise.resolve(false); }
 
         const persist = (db && db.enablePersistence)
             ? Promise.resolve().then(function () { return db.enablePersistence({ synchronizeTabs: true }); }).catch(function () {})
             : Promise.resolve();
-        const signIn = (firebase.auth)
-            ? Promise.resolve().then(function () { return firebase.auth().signInAnonymously(); })
-                .then(function (cred) { uid = cred && cred.user ? cred.user.uid : null; })
-                .catch(function () {})
+        // the account signs in first (AppAuth); sync only ever runs for that signed-in user
+        const who = (firebase.auth)
+            ? Promise.resolve().then(function () { return firebase.auth().currentUser; })
+                .then(function (u) { uid = (u && !u.isAnonymous) ? u.uid : null; })
+                .catch(function () { uid = null; })
             : Promise.resolve();
-        return Promise.all([persist, signIn]).then(function () { return !!db; }).catch(function () { return !!db; });
+        return Promise.all([persist, who]).then(function () { return !!db && !!uid; }).catch(function () { return !!db && !!uid; });
     }
 
     async function boot() {
@@ -3311,7 +3609,7 @@ window.StudySync = (function () {
         setMode(navigator.onLine ? 'syncing' : 'offline');
 
         const ok = await initFirebase();
-        if (!ok) { setMode('offline'); return; }
+        if (!ok) { setMode('offline'); return; }   // no signed-in account: stay local, sync nothing
 
         let snap = null, reachable = false;
         try {
@@ -3398,7 +3696,12 @@ window.StudySync = (function () {
         }
     }, 5000);
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 300); });
+    function start() {
+        if (started) return;
+        setTimeout(boot, 50);
+    }
+    window.addEventListener('beforeunload', function () {});
+    if (window.AppAuth) { /* AppAuth calls start() once the account is signed in */ }
     else setTimeout(boot, 300);
 
     return {
@@ -3407,6 +3710,7 @@ window.StudySync = (function () {
         clearDelete: clearDelete,
         state: function () { return mode; },
         flush: flush,
+        start: start,
         forcePush: function () { lsSet(FORCE_KEY, '1'); },
         pullNow: pullNow,
         version: function () { return APP_VERSION; }

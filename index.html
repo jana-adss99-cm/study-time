@@ -15,16 +15,42 @@
         } catch (e) {}
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261230f">
+    <link rel="stylesheet" href="style.css?v=20261230h">
     <!-- Firebase (compat build: plain scripts, no build step needed on GitHub Pages) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-    <script src="script.js?v=20261230f" defer></script>
+    <script src="script.js?v=20261230h" defer></script>
 </head>
-<body>
+<body class="app-locked">
 
     <div id="toast" class="toast"></div>
+
+    <!-- sign-in gate: nothing else is reachable until her account is signed in -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-card fade-in-up">
+            <div class="auth-logo">🎓</div>
+            <h2 class="auth-title" data-i18n="auth.title">Study Workspace</h2>
+            <p class="auth-sub" id="auth-sub" data-i18n="auth.sub">Sign in to open your workspace</p>
+            <form id="auth-form" onsubmit="return false;" autocomplete="on">
+                <div class="input-group">
+                    <input id="auth-user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" data-i18n-ph="auth.user" placeholder="Username">
+                </div>
+                <div class="input-group">
+                    <input id="auth-pass" type="password" autocomplete="current-password" data-i18n-ph="auth.pass" placeholder="Password">
+                </div>
+                <div class="input-group" id="auth-pass2-wrap" style="display:none;">
+                    <input id="auth-pass2" type="password" autocomplete="new-password" data-i18n-ph="auth.pass2" placeholder="Password again">
+                </div>
+                <button type="button" id="auth-submit" class="primary-btn" data-i18n="auth.login" onclick="AppAuth.submit()">Sign in</button>
+                <p class="auth-msg" id="auth-msg"></p>
+            </form>
+            <div class="auth-lang">
+                <button type="button" class="auth-lang-btn" onclick="setLanguage('ar')">عربي</button>
+                <button type="button" class="auth-lang-btn" onclick="setLanguage('en')">EN</button>
+            </div>
+        </div>
+    </div>
 
     <!-- cloud sync indicator: synced / syncing / offline / setup needed -->
     <div id="sync-pill" class="sync-pill" data-state="boot" aria-live="polite" hidden>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F9F6FC">
+    <title>لوحة المتابعة | Study Workspace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261230h">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+    <style>
+        .admin-body { min-height: 100vh; background: var(--bg-main); }
+        .admin-wrap { max-width: 1000px; margin: 0 auto; padding: 26px 18px 60px; }
+        .admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+        .admin-head h1 { font-size: 22px; font-weight: 800; color: var(--text-main); }
+        .admin-head p { color: var(--text-muted); font-size: 13px; font-weight: 600; margin-top: 4px; }
+        .admin-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: 50px; padding: 9px 16px; font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+        .admin-btn:hover { border-color: var(--lavender-dark); color: var(--lavender-dark); }
+        .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 18px; }
+        .admin-card h2 { font-size: 15px; font-weight: 800; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .admin-badge { background: #55E6C1; color: #134E45; border-radius: 50px; padding: 2px 10px; font-size: 12px; font-weight: 800; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .admin-table th { text-align: start; color: var(--text-muted); font-weight: 800; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 12px; }
+        .admin-table td { padding: 10px 6px; border-bottom: 1px solid var(--border); color: var(--text-main); font-weight: 600; }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .pill-on { color: #1F9D7A; font-weight: 800; }
+        .pill-off { color: var(--text-muted); font-weight: 800; }
+        .admin-empty { color: var(--text-muted); font-size: 13px; font-weight: 600; }
+        .admin-msg { color: #E29595; font-size: 13px; font-weight: 700; margin-top: 10px; min-height: 18px; }
+        .admin-scroll { overflow-x: auto; }
+        @media (max-width: 640px) {
+            .admin-scroll { overflow-x: visible; }
+            .admin-table thead, .admin-table th { display: none; }
+            .admin-table tr { display: block; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+            .admin-table td { display: flex; justify-content: space-between; gap: 12px; border: none; padding: 4px 0; font-size: 13px; }
+            .admin-table td::before { content: attr(data-label); color: var(--text-muted); font-weight: 800; font-size: 12px; }
+            .admin-table td:first-child { font-weight: 800; }
+        }
+        body.dark-mode .admin-badge { color: #06251F; }
+    </style>
+</head>
+<body class="admin-body app-locked">
+
+    <div id="admin-login" class="auth-screen">
+        <div class="auth-card fade-in-up">
+            <div class="auth-logo">🔐</div>
+            <h2 class="auth-title" id="al-title">لوحة المتابعة</h2>
+            <p class="auth-sub" id="al-sub">دخول الأدمن</p>
+            <form onsubmit="return false;">
+                <div class="input-group"><input id="al-user" type="text" placeholder="اليوزر" autocapitalize="none" spellcheck="false"></div>
+                <div class="input-group"><input id="al-pass" type="password" placeholder="الباسورد"></div>
+                <div class="input-group" id="al-pass2-wrap" style="display:none;"><input id="al-pass2" type="password" placeholder="الباسورد تاني"></div>
+                <button type="button" id="al-submit" class="primary-btn" onclick="Admin.submit()">دخول</button>
+                <p class="admin-msg" id="al-msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-app" class="admin-wrap" style="display:none;">
+        <div class="admin-head">
+            <div>
+                <h1 id="aa-title">لوحة المتابعة</h1>
+                <p id="aa-sub">مين فتح الموقع وآخر نشاط</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="admin-btn" onclick="Admin.setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar')">عربي / EN</button>
+                <button class="admin-btn" onclick="Admin.toggleTheme()" id="aa-theme">الوضع الليلي</button>
+                <button class="admin-btn" onclick="Admin.refresh()" id="aa-refresh">تحديث</button>
+                <button class="admin-btn" onclick="Admin.signOut()" id="aa-out">خروج</button>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h2><span id="aa-now">جلسات نشطة دلوقتي</span> <span class="admin-badge" id="aa-now-count">0</span></h2>
+            <div class="admin-scroll"><table class="admin-table" id="aa-now-table"></table></div>
+            <p class="admin-empty" id="aa-now-empty" style="display:none;">مفيش حد فاتح الموقع دلوقتي</p>
+        </div>
+
+        <div class="admin-card">
+            <h2 id="aa-recent">آخر 50 فتحة</h2>
+            <div class="admin-scroll"><table class="admin-table" id="aa-table"></table></div>
+            <p class="admin-empty" id="aa-empty" style="display:none;">لسه مفيش زيارات مسجلة</p>
+        </div>
+    </div>
+
+<script>
+(function () {
+    const CONFIG = {
+        apiKey: "AIzaSyBAVrbIyWA_omS79DNWjEpHwrj3ktTsPLg",
+        authDomain: "study-time-bcd4d.firebaseapp.com",
+        projectId: "study-time-bcd4d",
+        storageBucket: "study-time-bcd4d.firebasestorage.app",
+        messagingSenderId: "1032015063784",
+        appId: "1:1032015063784:web:9a0afa3f1daf6dda91375d"
+    };
+    const ADMIN_USERS = { admin: 'admin@study-time.app' };
+    const L = {
+        ar: {
+            title: 'لوحة المتابعة', sub: 'دخول الأدمن', user: 'اليوزر', pass: 'الباسورد', pass2: 'الباسورد تاني',
+            login: 'دخول', create: 'إنشاء حساب الأدمن', createSub: 'أول مرة؟ اختاري باسورد للأدمن',
+            now: 'جلسات نشطة دلوقتي', recent: 'آخر 50 فتحة', empty: 'لسه مفيش زيارات مسجلة', none: 'مفيش حد فاتح الموقع دلوقتي',
+            time: 'الوقت', device: 'الجهاز', browser: 'المتصفح', signed: 'مسجل دخول', last: 'آخر نشاط', who: 'الحساب',
+            yes: 'أيوه', no: 'لأ', out: 'خروج', refresh: 'تحديث', dark: 'الوضع الليلي', light: 'الوضع النهاري',
+            notAdmin: 'الحساب ده مش أدمن. الـ UID بتاعه: ', errUser: 'اليوزر غلط', errWrong: 'اليوزر أو الباسورد غلط',
+            errShort: 'الباسورد 6 حروف على الأقل', errMismatch: 'الباسوردين مش زي بعض', errExists: 'الحساب موجود — سجّلي دخول',
+            errNet: 'مفيش نت', errGeneric: 'حصلت مشكلة — حاولي تاني', loading: 'بنتأكد…'
+        },
+        en: {
+            title: 'Admin panel', sub: 'Admin sign in', user: 'Username', pass: 'Password', pass2: 'Password again',
+            login: 'Sign in', create: 'Create admin account', createSub: 'First time? Choose an admin password',
+            now: 'Active right now', recent: 'Last 50 visits', empty: 'No visits logged yet', none: 'Nobody has the site open right now',
+            time: 'Time', device: 'Device', browser: 'Browser', signed: 'Signed in', last: 'Last activity', who: 'Account',
+            yes: 'Yes', no: 'No', out: 'Sign out', refresh: 'Refresh', dark: 'Dark mode', light: 'Light mode',
+            notAdmin: 'This account is not an admin. Its UID: ', errUser: 'Wrong username', errWrong: 'Wrong username or password',
+            errShort: 'Password must be at least 6 characters', errMismatch: 'The two passwords are not the same', errExists: 'Account exists — sign in',
+            errNet: 'No connection', errGeneric: 'Something went wrong — try again', loading: 'Checking…'
+        }
+    };
+    let lang = 'ar', auth = null, db = null, creating = false, timer = null, visits = [];
+
+    function t(k) { return (L[lang] || L.ar)[k] || k; }
+    function el(id) { return document.getElementById(id); }
+    function msg(text, bad) { const m = el('al-msg'); if (m) { m.textContent = text || ''; m.style.color = bad ? '#E29595' : 'var(--text-muted)'; } }
+    function emailFor(u) { return ADMIN_USERS[String(u || '').trim().toLowerCase()] || null; }
+
+    function paint() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        el('al-title').textContent = t('title');
+        el('al-sub').textContent = creating ? t('createSub') : t('sub');
+        el('al-user').placeholder = t('user');
+        el('al-pass').placeholder = t('pass');
+        el('al-pass2').placeholder = t('pass2');
+        el('al-submit').textContent = creating ? t('create') : t('login');
+        el('al-pass2-wrap').style.display = creating ? 'block' : 'none';
+        el('aa-title').textContent = t('title');
+        el('aa-sub').textContent = lang === 'ar' ? 'مين فتح الموقع وآخر نشاط' : 'Who opened the site, and their last activity';
+        el('aa-now').textContent = t('now');
+        el('aa-recent').textContent = t('recent');
+        el('aa-now-empty').textContent = t('none');
+        el('aa-empty').textContent = t('empty');
+        el('aa-refresh').textContent = t('refresh');
+        el('aa-out').textContent = t('out');
+        el('aa-theme').textContent = document.body.classList.contains('dark-mode') ? t('light') : t('dark');
+        render();
+    }
+
+    function fmt(ts) {
+        if (!ts) return '—';
+        const d = new Date(Number(ts));
+        const loc = lang === 'ar' ? 'ar-EG' : 'en-GB';
+        return d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function render() {
+        const now = Date.now();
+        const active = visits.filter(function (v) { return (Number(v.lastSeen) || 0) > now - 90000; });
+        el('aa-now-count').textContent = active.length;
+        el('aa-now-table').innerHTML = active.length ? table(active, true) : '';
+        el('aa-now-empty').style.display = active.length ? 'none' : 'block';
+        const recent = visits.slice(0, 50);
+        el('aa-table').innerHTML = recent.length ? table(recent, false) : '';
+        el('aa-empty').style.display = recent.length ? 'none' : 'block';
+    }
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    function table(rows, activeOnly) {
+        const head = '<thead><tr><th>' + t('time') + '</th><th>' + t('device') + '</th><th>' + t('browser') + '</th><th>' + t('signed') + '</th><th>' + t('last') + '</th></tr></thead><tbody>';
+        const body = rows.map(function (v) {
+            const signed = v.signedIn ? '<span class="pill-on">' + t('yes') + '</span>' : '<span class="pill-off">' + t('no') + '</span>';
+            return '<tr>' +
+                '<td data-label="' + t('time') + '">' + fmt(v.openedAt) + '</td>' +
+                '<td data-label="' + t('device') + '">' + esc(v.device || '—') + '</td>' +
+                '<td data-label="' + t('browser') + '">' + esc(v.browser || '—') + '</td>' +
+                '<td data-label="' + t('signed') + '">' + signed + '</td>' +
+                '<td data-label="' + t('last') + '">' + fmt(v.lastSeen) + '</td></tr>';
+        }).join('');
+        return head + body + '</tbody>';
+    }
+
+    async function load() {
+        try {
+            const snap = await db.collection('visits').get();
+            visits = [];
+            snap.forEach(function (d) { const v = d.data() || {}; v.id = d.id; visits.push(v); });
+            visits.sort(function (a, b) { return (Number(b.openedAt) || 0) - (Number(a.openedAt) || 0); });
+            el('admin-app').style.display = 'block';
+            el('admin-login').style.display = 'none';
+            document.body.classList.remove('app-locked');
+            render();
+        } catch (e) {
+            msg(t('notAdmin') + (auth.currentUser ? auth.currentUser.uid : '?'), true);
+        }
+    }
+
+    function checkAdmin(user) {
+        if (!user) return;
+        db.collection('admins').doc(user.uid).get().then(function (snap) {
+            if (snap && snap.exists) load();
+            else msg(t('notAdmin') + user.uid, true);
+        }).catch(function () { load(); });
+    }
+
+    function submit() {
+        const email = emailFor(el('al-user').value);
+        const pass = el('al-pass').value;
+        if (!email) return msg(t('errUser'), true);
+        if (!pass || pass.length < 6) return msg(t('errShort'), true);
+        msg(t('loading'));
+        const fail = function (e) {
+            const c = (e && e.code) || '';
+            if (c.indexOf('email-already-in-use') >= 0) { creating = false; paint(); return msg(t('errExists'), true); }
+            if (c.indexOf('weak-password') >= 0) return msg(t('errShort'), true);
+            if (c.indexOf('network') >= 0) return msg(t('errNet'), true);
+            if (c.indexOf('wrong-password') >= 0 || c.indexOf('user-not-found') >= 0 || c.indexOf('invalid-credential') >= 0) return msg(t('errWrong'), true);
+            msg(t('errGeneric'), true);
+        };
+        if (creating) {
+            if (el('al-pass2').value !== pass) return msg(t('errMismatch'), true);
+            auth.createUserWithEmailAndPassword(email, pass).then(function () { msg(''); }).catch(fail);
+        } else {
+            auth.signInWithEmailAndPassword(email, pass).then(function () { msg(''); }).catch(fail);
+        }
+    }
+
+    function boot() {
+        if (typeof firebase === 'undefined' || !firebase.auth) { msg(t('errNet'), true); return; }
+        firebase.initializeApp(CONFIG);
+        auth = firebase.auth();
+        db = firebase.firestore();
+        auth.onAuthStateChanged(function (user) {
+            if (user && !user.isAnonymous) { checkAdmin(user); }
+            else {
+                el('admin-app').style.display = 'none';
+                el('admin-login').style.display = 'flex';
+                document.body.classList.add('app-locked');
+                auth.fetchSignInMethodsForEmail(ADMIN_USERS.admin).then(function (m) {
+                    creating = !m || !m.length; paint();
+                }).catch(function () { creating = false; paint(); });
+            }
+        });
+        el('al-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+        el('al-pass2').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+        setInterval(function () { if (el('admin-app').style.display !== 'none') load(); }, 30000);
+        paint();
+    }
+
+    window.Admin = {
+        submit: submit,
+        refresh: function () { if (db) load(); },
+        signOut: function () { if (auth) auth.signOut(); },
+        toggleTheme: function () { document.body.classList.toggle('dark-mode'); paint(); },
+        setLang: function (l) { lang = l === 'en' ? 'en' : 'ar'; paint(); }
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+</script>
+</body>
+</html>

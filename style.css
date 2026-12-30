@@ -693,3 +693,43 @@ body.dark-mode .sync-pill { background: rgba(28, 28, 36, 0.92); }
 .dash-action.dash-sync { background: var(--lavender-dark); }
 .dash-action.dash-sync:hover { background: var(--baby-blue-dark); }
 .dash-action.dash-sync[disabled] { opacity: 0.5; pointer-events: none; }
+
+/* ============================================================
+   Sign-in gate — covers the whole app until the account signs in
+   ============================================================ */
+body.app-locked > *:not(#auth-screen):not(#admin-login):not(#toast) { display: none !important; }
+/* the admin page has its own gate instead of the workspace login */
+body.app-locked > #admin-login { display: flex !important; }
+body.app-locked > #admin-app { display: none !important; }
+.auth-screen {
+    position: fixed; inset: 0; z-index: 100000;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: linear-gradient(160deg, var(--lavender-light), var(--bg-main) 65%);
+}
+body.dark-mode .auth-screen { background: linear-gradient(160deg, var(--lavender), var(--bg-main) 65%); }
+.auth-card {
+    width: 100%; max-width: 380px; background: var(--surface);
+    border: 1px solid var(--border); border-top: 6px solid var(--lavender-dark);
+    border-radius: 26px; padding: 30px 24px 20px; box-shadow: var(--shadow-md); text-align: center;
+}
+.auth-logo { font-size: 40px; line-height: 1; margin-bottom: 8px; }
+.auth-title { color: var(--text-main); font-size: 23px; font-weight: 800; margin-bottom: 6px; }
+.auth-sub { color: var(--text-muted); font-size: 14px; font-weight: 600; margin-bottom: 22px; }
+.auth-card .input-group { margin-bottom: 14px; }
+.auth-card input {
+    width: 100%; padding: 15px; border: 2px solid var(--border); border-radius: 14px;
+    font-size: 16px; outline: none; background: var(--bg-main); color: var(--text-main);
+    font-family: inherit; font-weight: 600; text-align: center;
+    transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+}
+.auth-card input:focus { border-color: var(--baby-blue-dark); background: var(--surface); box-shadow: 0 0 0 4px rgba(159, 180, 212, 0.2); }
+.auth-msg { min-height: 18px; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+.auth-msg.error { color: #E29595; }
+.auth-lang { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.auth-lang-btn {
+    border: 1px solid var(--border); background: var(--bg-main); color: var(--text-muted);
+    border-radius: 50px; padding: 6px 16px; font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer;
+    transition: all 0.3s var(--bounce);
+}
+.auth-lang-btn:hover { border-color: var(--lavender-dark); color: var(--lavender-dark); }
+body.app-locked #sync-pill { display: none !important; }
