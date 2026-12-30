@@ -96,6 +96,7 @@
         appId: "1:1032015063784:web:9a0afa3f1daf6dda91375d"
     };
     const ADMIN_USERS = { admin: 'admin@study-time.app' };
+    const ADMIN_EMAIL = 'admin@study-time.app';
     const L = {
         ar: {
             title: 'لوحة المتابعة', sub: 'دخول الأدمن', user: 'اليوزر', pass: 'الباسورد', pass2: 'الباسورد تاني',
@@ -192,16 +193,14 @@
             document.body.classList.remove('app-locked');
             render();
         } catch (e) {
-            msg(t('notAdmin') + (auth.currentUser ? auth.currentUser.uid : '?'), true);
+            msg(t('notAdmin'), true);
         }
     }
 
     function checkAdmin(user) {
         if (!user) return;
-        db.collection('admins').doc(user.uid).get().then(function (snap) {
-            if (snap && snap.exists) load();
-            else msg(t('notAdmin') + user.uid, true);
-        }).catch(function () { load(); });
+        if ((user.email || '').toLowerCase() === ADMIN_EMAIL) load();
+        else msg(t('notAdmin'), true);
     }
 
     function submit() {
