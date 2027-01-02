@@ -39,8 +39,21 @@ const I18N = {
         'device.sub': 'How are you using this app today?',
         'device.mouse': 'Mouse (PC)', 'device.touch': 'Touch (Mobile/Tablet)',
         'form.newTitle': 'New Study Task', 'form.updateTitle': 'Update Study Task',
-        'form.namePh': 'What do you need to study?',
+        'form.namePh': 'Task name (optional)',
         'form.save': 'Save Task', 'form.update': 'Update Task', 'form.subjectTitle': 'Subject',
+        'form.subjectLabel': 'Subject', 'form.autoChip': 'Auto', 'form.lectureLabel': 'Lecture no.',
+        'form.unitLabel': 'Unit', 'form.quickLabel': 'Repeated tasks',
+        'form.quickHint': 'One tap adds it. Press and hold to delete.',
+        'form.savePreset': '＋ Save as repeated', 'form.previewLabel': 'Will be saved as',
+        'form.previewEmpty': 'Pick a subject or type a task name',
+        'form.noPresets': 'No repeated tasks yet — pick a subject and what is needed, then save it below',
+        'form.lectureWord': 'Lecture', 'form.presetTitle': 'Press and hold to delete',
+        'req.explain': 'Explain', 'req.review': 'Review', 'req.homework': 'Homework',
+        'req.practice': 'Practice', 'req.exam': 'Exam',
+        'toast.taskAddedName': 'Added: {name}', 'toast.presetSaved': 'Saved as a repeated task ✅',
+        'toast.presetDeleted': 'Removed from repeated tasks', 'toast.presetExists': 'That one is already there',
+        'toast.presetNeedReq': 'Pick what is needed first (homework, review…)',
+        'toast.swReset': 'Stopwatch reset — not added to today\'s time',
         'prio.urgent': 'Urgent', 'prio.medium': 'Medium', 'prio.normal': 'Normal',
         'subject.auto': 'Auto (from task name)', 'subject.arabic': 'Arabic', 'subject.english': 'English',
         'subject.programming': 'Programming', 'subject.history': 'History', 'subject.other': 'Other',
@@ -57,7 +70,7 @@ const I18N = {
         'board.line': 'Line', 'board.arrow': 'Arrow', 'board.rect': 'Rect', 'board.circle': 'Circle',
         'board.triangle': 'Triangle', 'board.diamond': 'Diamond',
         'board.images': 'Images', 'board.addNote': 'Add Note', 'board.save': 'Save', 'board.clear': 'Clear',
-        'board.stopwatch': 'Stopwatch', 'board.swReset': 'Reset & Save',
+        'board.stopwatch': 'Stopwatch', 'board.swReset': 'Reset',
         'board.smaller': 'Smaller', 'board.bigger': 'Bigger', 'board.done': 'Done',
         'board.savedBoards': 'Saved Boards', 'board.searchPh': 'Search by date/time (e.g., 9/17)...',
         'board.unknownDate': 'Unknown Date', 'board.notePlaceholder': 'Type here...',
@@ -120,6 +133,7 @@ const I18N = {
         'toast.timerStopped': 'Saved {time} on: {name} ⏱️',
         'today.title': 'Today',
         'today.pickToday': 'Today', 'today.pickDayTitle': 'Pick the day you are looking at',
+        'today.overdue': 'Left over from earlier days',
         'today.emptyTitleDay': 'Nothing on this day',
         'today.emptyBodyDay': 'Drag a task onto this day in the Calendar, or add one on the Tasks page, and it shows up here.',
         'today.studied': 'Studied today',
@@ -179,8 +193,21 @@ const I18N = {
         'device.sub': 'بتستخدمي التطبيق إزاي النهارده؟',
         'device.mouse': 'ماوس (كمبيوتر)', 'device.touch': 'لمس (موبايل/تابلت)',
         'form.newTitle': 'مهمة مذاكرة جديدة', 'form.updateTitle': 'تعديل مهمة المذاكرة',
-        'form.namePh': 'عايزة تذاكري إيه؟',
+        'form.namePh': 'اسم المهمة (اختياري)',
         'form.save': 'حفظ المهمة', 'form.update': 'تعديل المهمة', 'form.subjectTitle': 'المادة',
+        'form.subjectLabel': 'المادة', 'form.autoChip': 'تلقائي', 'form.lectureLabel': 'محاضرة رقم',
+        'form.unitLabel': 'Unit', 'form.quickLabel': 'حاجات متكررة',
+        'form.quickHint': 'دوسة واحدة تضيفها. دوسي مطول على الزرار عشان تمسحيها.',
+        'form.savePreset': '＋ احفظيها في المتكررة', 'form.previewLabel': 'هتتحفظ باسم',
+        'form.previewEmpty': 'اختاري المادة أو اكتبي اسم المهمة',
+        'form.noPresets': 'مفيش حاجات متكررة لسه — اختاري المادة والمطلوب واحفظيها من تحت',
+        'form.lectureWord': 'محاضرة', 'form.presetTitle': 'دوسي مطول عشان تمسحيها',
+        'req.explain': 'شرح', 'req.review': 'مراجعة', 'req.homework': 'واجب',
+        'req.practice': 'حل تدريبات', 'req.exam': 'امتحان',
+        'toast.taskAddedName': 'اتضافت: {name}', 'toast.presetSaved': 'اتحفظت في المتكررة ✅',
+        'toast.presetDeleted': 'اتشالت من المتكررة', 'toast.presetExists': 'موجودة عندك خلاص',
+        'toast.presetNeedReq': 'اختاري المطلوب الأول (واجب، مراجعة…)',
+        'toast.swReset': 'اتصفرت — مش هتتحسب في وقت اليوم',
         'prio.urgent': 'مستعجل', 'prio.medium': 'متوسط', 'prio.normal': 'عادي',
         'subject.auto': 'تلقائي (من اسم المهمة)', 'subject.arabic': 'عربي', 'subject.english': 'إنجليزي',
         'subject.programming': 'برمجة', 'subject.history': 'تاريخ', 'subject.other': 'تاني',
@@ -197,7 +224,7 @@ const I18N = {
         'board.line': 'خط', 'board.arrow': 'سهم', 'board.rect': 'مستطيل', 'board.circle': 'دايرة',
         'board.triangle': 'مثلث', 'board.diamond': 'معين',
         'board.images': 'صور', 'board.addNote': 'إضافة ملاحظة', 'board.save': 'حفظ', 'board.clear': 'مسح',
-        'board.stopwatch': 'ساعة الإيقاف', 'board.swReset': 'تصفير وحفظ',
+        'board.stopwatch': 'ساعة الإيقاف', 'board.swReset': 'تصفير',
         'board.smaller': 'أصغر', 'board.bigger': 'أكبر', 'board.done': 'خلصت',
         'board.savedBoards': 'اللوحات المحفوظة', 'board.searchPh': 'دوّري بالتاريخ أو الوقت (مثلاً ٩/١٧)...',
         'board.unknownDate': 'تاريخ غير معروف', 'board.notePlaceholder': 'اكتبي هنا...',
@@ -260,6 +287,7 @@ const I18N = {
         'toast.timerStopped': 'اتسجل {time} على: {name} ⏱️',
         'today.title': 'النهاردة',
         'today.pickToday': 'النهاردة', 'today.pickDayTitle': 'اختاري اليوم اللي بتشوفيه',
+        'today.overdue': 'متأخرة من أيام فاتت',
         'today.emptyTitleDay': 'مفيش حاجة على اليوم ده',
         'today.emptyBodyDay': 'اسحبي مهمة على اليوم ده في التقويم، أو ضيفي واحدة من صفحة المهام، وهتلاقيها هنا.',
         'today.studied': 'ذاكرتي النهاردة',
@@ -571,50 +599,340 @@ function importData(event) {
     reader.readAsText(file);
 }
 
+/* ============================================================
+   2027-01-02: add-task form rebuilt around subject chips,
+   lecture number / unit / what-is-needed, and repeated tasks
+   ============================================================ */
+const REQS = ['explain', 'review', 'homework', 'practice', 'exam'];
+const PRESET_KEY = 'studyQuickPresets';
+let formSubject = 'auto';
+let formReq = '';
+let lectureAutoFilled = false;
+
+function pickSubject(subject, noSuggest) {
+    formSubject = SUBJECTS.indexOf(subject) >= 0 ? subject : 'auto';
+    const hidden = document.getElementById('task-subject');
+    if (hidden) hidden.value = formSubject;
+    document.querySelectorAll('#subject-chips .chip').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-subject') === formSubject);
+    });
+    const lec = document.getElementById('task-lecture');
+    if (lec && !noSuggest && formSubject !== 'auto' && (!lec.value || lectureAutoFilled)) {
+        const next = suggestNextLecture(formSubject);
+        lec.value = next ? String(next) : '';
+        lectureAutoFilled = !!next;
+    }
+    updateFormPreview();
+}
+
+function pickReq(req) {
+    formReq = (formReq === req) ? '' : req;
+    document.querySelectorAll('#req-chips .chip').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-req') === formReq);
+    });
+    updateFormPreview();
+}
+
+function onLectureInput() {
+    lectureAutoFilled = false;
+    const lec = document.getElementById('task-lecture');
+    if (lec) lec.value = String(lec.value).replace(/[^0-9]/g, '').slice(0, 4);
+    updateFormPreview();
+}
+
+/* "محاضرة ١٣" / "Lecture 13" / "L13" inside an old task name */
+function parseLecture(name) {
+    const s = String(name || '');
+    const m = s.match(/(?:محاضرة|محاضره|lecture|lec)\s*[#:٫]?\s*([0-9٠-٩]+)/i) || s.match(/(?:^|\s)L\s*([0-9٠-٩]+)/i);
+    if (!m) return 0;
+    const digits = String(m[1]).replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)));
+    const n = parseInt(digits, 10);
+    return isFinite(n) && n > 0 ? n : 0;
+}
+
+function suggestNextLecture(subject) {
+    let max = 0;
+    (tasks || []).forEach(task => {
+        if (!task) return;
+        if (subject !== 'auto' && task.subject !== subject) return;
+        let n = Number(task.lecture) || 0;
+        if (!n) n = parseLecture(task.name);
+        if (n > max) max = n;
+    });
+    return max ? max + 1 : 0;
+}
+
+function formParts() {
+    const nameEl = document.getElementById('task-name');
+    const lecEl = document.getElementById('task-lecture');
+    const unitEl = document.getElementById('task-unit');
+    return {
+        typed: nameEl ? nameEl.value.trim() : '',
+        lecture: lecEl ? String(lecEl.value).replace(/[^0-9]/g, '') : '',
+        unit: unitEl ? unitEl.value.trim() : '',
+        subject: formSubject,
+        req: formReq
+    };
+}
+
+function composeTaskName(p) {
+    const parts = [];
+    const base = p.typed || (p.subject !== 'auto' ? t('subject.' + p.subject) : '');
+    if (base) parts.push(base);
+    if (p.lecture) parts.push(t('form.lectureWord') + ' ' + L(p.lecture));
+    if (p.unit) parts.push(/^[0-9]+$/.test(p.unit) ? 'Unit ' + L(p.unit) : p.unit);
+    if (p.req) parts.push(t('req.' + p.req));
+    return parts.join(' — ');
+}
+
+function updateFormPreview() {
+    const box = document.getElementById('form-preview');
+    if (!box) return;
+    const name = composeTaskName(formParts());
+    box.innerHTML = '';
+    const label = document.createElement('span');
+    label.className = 'preview-label';
+    label.textContent = t('form.previewLabel');
+    const value = document.createElement('span');
+    value.className = 'preview-value';
+    value.textContent = name || t('form.previewEmpty');
+    box.appendChild(label);
+    box.appendChild(value);
+}
+
+function resetTaskForm() {
+    ['task-name', 'task-lecture', 'task-unit'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    formReq = '';
+    lectureAutoFilled = false;
+    document.querySelectorAll('#req-chips .chip').forEach(b => b.classList.remove('active'));
+    pickSubject('auto');
+}
+
+function newTaskId() {
+    let id = 'task-' + Date.now();
+    while ((tasks || []).some(t => t && t.id === id)) id = 'task-' + (Date.now() + Math.floor(Math.random() * 997) + 1);
+    return id;
+}
+
+/* ---------- repeated tasks: one tap adds, press and hold deletes ---------- */
+
+function loadQuickPresets() {
+    let list = safeParse(PRESET_KEY, null);
+    if (!Array.isArray(list)) {
+        list = [
+            { id: 'preset-ar-hw', subject: 'arabic', req: 'homework' },
+            { id: 'preset-en-hw', subject: 'english', req: 'homework' },
+            { id: 'preset-pr-hw', subject: 'programming', req: 'homework' }
+        ];
+        try { localStorage.setItem(PRESET_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    return list.filter(p => p && p.id && SUBJECTS.indexOf(p.subject) >= 0 && REQS.indexOf(p.req) >= 0);
+}
+let quickPresets = loadQuickPresets();
+
+function saveQuickPresets() {
+    try { localStorage.setItem(PRESET_KEY, JSON.stringify(quickPresets)); } catch (e) {}
+}
+
+function presetLabel(preset) {
+    return t('req.' + preset.req) + ' ' + t('subject.' + preset.subject);
+}
+
+function renderQuickPresets() {
+    const box = document.getElementById('quick-chips');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!quickPresets.length) {
+        const empty = document.createElement('span');
+        empty.className = 'chip-empty';
+        empty.textContent = t('form.noPresets');
+        box.appendChild(empty);
+        return;
+    }
+    quickPresets.forEach(preset => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip chip-quick';
+        btn.style.setProperty('--chip-color', SUBJECT_COLORS[preset.subject] || 'var(--lavender-dark)');
+        btn.textContent = presetLabel(preset);
+        btn.title = t('form.presetTitle');
+        let holdTimer = null;
+        let held = false;
+        const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+        btn.addEventListener('pointerdown', () => {
+            held = false;
+            clearHold();
+            holdTimer = setTimeout(() => {
+                holdTimer = null;
+                held = true;
+                btn.classList.add('press-hold');
+                deleteQuickPreset(preset);
+            }, 650);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, clearHold));
+        btn.addEventListener('contextmenu', e => e.preventDefault());
+        btn.addEventListener('click', e => {
+            if (held) { held = false; e.preventDefault(); return; }
+            addPresetTask(preset);
+        });
+        box.appendChild(btn);
+    });
+}
+
+function removeTaskById(id) {
+    const i = tasks.findIndex(t => t.id === id);
+    if (i < 0) return;
+    if (tasks[i].timerRunning) { tasks[i].timerRunning = false; tasks[i].lastTick = null; }
+    tasks.splice(i, 1);
+    saveTasksToStorage(); renderTasks(); updateProgress();
+}
+
+function addPresetTask(preset) {
+    const lecture = suggestNextLecture(preset.subject);
+    const name = composeTaskName({ typed: '', lecture: lecture ? String(lecture) : '', unit: '', subject: preset.subject, req: preset.req });
+    const task = {
+        id: newTaskId(),
+        name: name,
+        priority: 'normal',
+        location: 'saved-tasks',
+        checked: false,
+        subject: preset.subject,
+        lecture: lecture || 0,
+        req: preset.req,
+        unit: '',
+        timeSec: 0,
+        commitSec: 0,
+        timerRunning: false,
+        lastTick: null
+    };
+    tasks.unshift(task);
+    saveTasksToStorage(); renderTasks();
+    showUndoToast(t('toast.taskAddedName', { name: name }), () => removeTaskById(task.id));
+}
+
+function deleteQuickPreset(preset) {
+    const i = quickPresets.findIndex(p => p.id === preset.id);
+    if (i < 0) return;
+    const removed = quickPresets.splice(i, 1)[0];
+    saveQuickPresets(); renderQuickPresets();
+    showUndoToast(t('toast.presetDeleted'), () => {
+        quickPresets.splice(i, 0, removed);
+        saveQuickPresets(); renderQuickPresets();
+    });
+}
+
+function saveCurrentAsPreset() {
+    const p = formParts();
+    const subject = (p.subject === 'auto') ? guessSubject(composeTaskName(p)) : p.subject;
+    if (!p.req) return showToast(t('toast.presetNeedReq'));
+    if (quickPresets.some(q => q.subject === subject && q.req === p.req)) return showToast(t('toast.presetExists'));
+    quickPresets.push({ id: 'preset-' + Date.now(), subject: subject, req: p.req });
+    saveQuickPresets(); renderQuickPresets();
+    showToast(t('toast.presetSaved'));
+}
+
 function saveTask() {
-    const nameInput = document.getElementById('task-name');
-    const priority = document.getElementById('task-priority').value;
-    const subjectChoice = document.getElementById('task-subject') ? document.getElementById('task-subject').value : 'auto';
-    if(!nameInput.value.trim()) return showToast(t('toast.taskName'));
+    const p = formParts();
+    const name = composeTaskName(p);
+    const priorityEl = document.getElementById('task-priority');
+    const priority = priorityEl ? priorityEl.value : 'normal';
+    if (!name) return showToast(t('toast.taskName'));
+    const subject = (p.subject === 'auto') ? guessSubject(name) : p.subject;
+    const lecture = p.lecture ? Number(p.lecture) : 0;
 
     if (editingTaskId) {
         const task = tasks.find(t => t.id === editingTaskId);
-        if(task) {
-            task.name = nameInput.value.trim();
+        if (task) {
+            task.name = name;
             task.priority = priority;
-            task.subject = (subjectChoice === 'auto') ? guessSubject(task.name) : subjectChoice;
+            task.subject = subject;
+            if (lecture) task.lecture = lecture;
+            if (p.req) task.req = p.req;
+            if (p.unit) task.unit = p.unit;
         }
         editingTaskId = null;
+        resetTaskForm();
         refreshFormLabels();
-        if (document.getElementById('task-subject')) document.getElementById('task-subject').value = 'auto';
         showToast(t('toast.taskUpdated'));
     } else {
-        const newName = nameInput.value.trim();
-        const newTask = {
-            id: 'task-' + Date.now(),
-            name: newName,
+        tasks.unshift({
+            id: newTaskId(),
+            name: name,
             priority: priority,
             location: 'saved-tasks',
             checked: false,
-            subject: (subjectChoice === 'auto') ? guessSubject(newName) : subjectChoice,
+            subject: subject,
+            lecture: lecture,
+            req: p.req || '',
+            unit: p.unit || '',
             timeSec: 0,
             commitSec: 0,
             timerRunning: false,
             lastTick: null
-        };
-        tasks.unshift(newTask);
+        });
         showToast(t('toast.taskAdded'));
+        resetTaskForm();
     }
-    saveTasksToStorage(); renderTasks(); nameInput.value = ''; switchTab('view2');
+    saveTasksToStorage(); renderTasks(); switchTab('view2');
+}
+
+/* "عربي — محاضرة ١٣ — واجب" read back into its pieces, so editing an old
+   task fills the same fields and never stacks the same pieces twice */
+const REQ_WORDS = {
+    explain: ['شرح', 'explain'],
+    review: ['مراجعة', 'review'],
+    homework: ['واجب', 'homework'],
+    practice: ['حل تدريبات', 'practice'],
+    exam: ['امتحان', 'exam']
+};
+
+function reqFromSegment(seg) {
+    const s = String(seg || '').trim().toLowerCase();
+    let found = '';
+    Object.keys(REQ_WORDS).forEach(key => {
+        if (!found && REQ_WORDS[key].indexOf(s) >= 0) found = key;
+    });
+    return found;
+}
+
+function parseTaskName(name) {
+    const parts = String(name || '').split(' — ');
+    const out = { base: (parts[0] || '').trim(), lecture: 0, unit: '', req: '' };
+    parts.slice(1).forEach(rawSeg => {
+        const seg = rawSeg.trim();
+        if (!seg) return;
+        if (/^(?:محاضرة|محاضره|lecture|lec)\s*[#:]?\s*[0-9٠-٩]+$/i.test(seg)) {
+            out.lecture = parseLecture('محاضرة ' + seg.replace(/[^0-9٠-٩]/g, ''));
+            return;
+        }
+        const unit = seg.match(/^(?:unit|الوحدة)\s*(\S+)$/i);
+        if (unit) { out.unit = unit[1]; return; }
+        const req = reqFromSegment(seg);
+        if (req) { out.req = req; return; }
+        out.base = out.base ? out.base + ' — ' + seg : seg;   // anything else stays in the name
+    });
+    return out;
 }
 
 function editTask(id) {
     const task = tasks.find(t => t.id === id); if(!task) return;
     editingTaskId = id;
-    document.getElementById('task-name').value = task.name;
+    const parsed = parseTaskName(task.name);
+    const lecNo = Number(task.lecture) || parsed.lecture;
+    const unitVal = task.unit || parsed.unit;
+    document.getElementById('task-name').value = parsed.base;
     document.getElementById('task-priority').value = task.priority;
-    const subj = document.getElementById('task-subject');
-    if (subj) subj.value = SUBJECTS.indexOf(task.subject) >= 0 ? task.subject : 'other';
+    const lec = document.getElementById('task-lecture');
+    if (lec) lec.value = lecNo ? String(lecNo) : '';
+    const unit = document.getElementById('task-unit');
+    if (unit) unit.value = unitVal;
+    formReq = REQS.indexOf(task.req) >= 0 ? task.req : parsed.req;
+    lectureAutoFilled = false;
+    document.querySelectorAll('#req-chips .chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-req') === formReq));
+    pickSubject(SUBJECTS.indexOf(task.subject) >= 0 ? task.subject : 'other', true);
     refreshFormLabels();
     switchTab('view1');
 }
@@ -687,9 +1005,7 @@ function renderTasks() {
     const savedTasksContainer = document.getElementById('saved-tasks');
     if (!savedTasksContainer) return;
     savedTasksContainer.innerHTML = '';
-    document.querySelectorAll('.day-card').forEach(col => {
-        const title = col.querySelector('.day-title'); col.innerHTML = ''; col.appendChild(title);
-    });
+    document.querySelectorAll('.day-card').forEach(col => { col.innerHTML = ''; });
 
     tasks.forEach(task => {
         const div = document.createElement('div');
@@ -730,8 +1046,18 @@ function renderTasks() {
         const container = document.getElementById(task.location) || savedTasksContainer;
         container.appendChild(div);
     });
+    markTodayColumn();
     updateProgress();
     renderToday();
+}
+
+/* the day column that counts as today (after 5am) gets the marked name */
+function markTodayColumn() {
+    const todayId = realTodayKey();
+    document.querySelectorAll('.day-col').forEach(col => {
+        const card = col.querySelector('.day-card');
+        col.classList.toggle('is-today', !!card && card.id === todayId);
+    });
 }
 
 function setupMouseDragZones() {
@@ -752,48 +1078,105 @@ function drag(ev) { ev.dataTransfer.setData("text/plain", ev.target.id); setTime
 
 let draggedTaskID = null;
 let touchGhost = null;
+let dragHoldTimer = null;
+let dragArmed = false;
+let dragStartX = 0;
+let dragStartY = 0;
+
+const DRAG_HOLD_MS = 480;      /* hold this long before a task can be moved */
+const DRAG_MOVE_TOLERANCE = 10; /* px of movement that means "this is a scroll, not a hold" */
+
+function clearDragHold() {
+    if (dragHoldTimer) { clearTimeout(dragHoldTimer); dragHoldTimer = null; }
+}
 
 function handleTaskTouchStart(e) {
     const tag = e.target.tagName.toLowerCase();
-    if(tag === 'button' || tag === 'input' || tag === 'select' || tag === 'option' || e.target.classList.contains('checkmark') || e.target.closest('.task-meta')) return;
-    draggedTaskID = this.id;
+    if (tag === 'button' || tag === 'input' || tag === 'select' || tag === 'option' || e.target.classList.contains('checkmark') || e.target.closest('.task-meta')) return;
+    const el = this;
     const touch = e.touches[0];
-    touchGhost = this.cloneNode(true);
-    touchGhost.style.position = 'fixed'; touchGhost.style.opacity = '0.8'; touchGhost.style.zIndex = '10000';
-    touchGhost.style.pointerEvents = 'none'; touchGhost.style.width = this.offsetWidth + 'px';
-    touchGhost.style.left = touch.clientX - (this.offsetWidth / 2) + 'px';
-    touchGhost.style.top = touch.clientY - (this.offsetHeight / 2) + 'px';
-    document.body.appendChild(touchGhost);
-    this.style.opacity = '0.3';
-    document.addEventListener('touchmove', handleTaskTouchMove, {passive: false});
+    clearDragHold();
+    draggedTaskID = el.id;
+    dragArmed = false;
+    dragStartX = touch.clientX;
+    dragStartY = touch.clientY;
+    el.classList.add('drag-ready');
+    dragHoldTimer = setTimeout(() => { dragHoldTimer = null; beginTaskDrag(el); }, DRAG_HOLD_MS);
+    document.addEventListener('touchmove', handleTaskTouchMove, { passive: false });
     document.addEventListener('touchend', handleTaskTouchEnd);
+    document.addEventListener('touchcancel', handleTaskTouchCancel);
+}
+
+function beginTaskDrag(el) {
+    if (!draggedTaskID || !el) return;
+    dragArmed = true;
+    el.classList.remove('drag-ready');
+    el.classList.add('dragging');
+    touchGhost = el.cloneNode(true);
+    touchGhost.style.position = 'fixed';
+    touchGhost.style.opacity = '0.85';
+    touchGhost.style.zIndex = '10000';
+    touchGhost.style.pointerEvents = 'none';
+    touchGhost.style.margin = '0';
+    touchGhost.style.width = el.offsetWidth + 'px';
+    touchGhost.style.left = dragStartX - (el.offsetWidth / 2) + 'px';
+    touchGhost.style.top = dragStartY - (el.offsetHeight / 2) + 'px';
+    document.body.appendChild(touchGhost);
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) {} }
 }
 
 function handleTaskTouchMove(e) {
-    if(!touchGhost) return; e.preventDefault(); 
+    if (!draggedTaskID) return;
     const touch = e.touches[0];
-    touchGhost.style.left = touch.clientX - (touchGhost.offsetWidth / 2) + 'px';
-    touchGhost.style.top = touch.clientY - (touchGhost.offsetHeight / 2) + 'px';
+    if (!dragArmed) {
+        /* moved before the hold finished: this is a scroll, so let the page scroll */
+        if (Math.abs(touch.clientX - dragStartX) > DRAG_MOVE_TOLERANCE || Math.abs(touch.clientY - dragStartY) > DRAG_MOVE_TOLERANCE) {
+            clearDragState();
+        }
+        return;
+    }
+    e.preventDefault();
+    if (touchGhost) {
+        touchGhost.style.left = touch.clientX - (touchGhost.offsetWidth / 2) + 'px';
+        touchGhost.style.top = touch.clientY - (touchGhost.offsetHeight / 2) + 'px';
+    }
+}
+
+function dropDraggedTask(id, x, y) {
+    const target = document.elementFromPoint(x, y);
+    if (!target) return;
+    const dropZone = target.closest('.day-card, #saved-tasks');
+    if (!dropZone) return;
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    if (task.location === dropZone.id) return;
+    task.location = dropZone.id;
+    if (dropZone.id === 'saved-tasks') task.checked = false;
+    saveTasksToStorage(); renderTasks();
+}
+
+function clearDragState() {
+    clearDragHold();
+    document.removeEventListener('touchmove', handleTaskTouchMove);
+    document.removeEventListener('touchend', handleTaskTouchEnd);
+    document.removeEventListener('touchcancel', handleTaskTouchCancel);
+    if (touchGhost) { touchGhost.remove(); touchGhost = null; }
+    document.querySelectorAll('.task-item.dragging, .task-item.drag-ready').forEach(n => n.classList.remove('dragging', 'drag-ready'));
+    draggedTaskID = null;
+    dragArmed = false;
 }
 
 function handleTaskTouchEnd(e) {
-    document.removeEventListener('touchmove', handleTaskTouchMove); document.removeEventListener('touchend', handleTaskTouchEnd);
-    if(!touchGhost) return;
-    const touch = e.changedTouches[0];
-    touchGhost.remove(); touchGhost = null;
-    const originalEl = document.getElementById(draggedTaskID);
-    if(originalEl) originalEl.style.opacity = '1';
-    
-    const target = document.elementFromPoint(touch.clientX, touch.clientY);
-    if(target) {
-        const dropZone = target.closest('.day-card, #saved-tasks');
-        if(dropZone) {
-            const task = tasks.find(t => t.id === draggedTaskID);
-            if(task) { task.location = dropZone.id; if(dropZone.id === 'saved-tasks') task.checked = false; saveTasksToStorage(); renderTasks(); }
-        }
-    }
-    draggedTaskID = null;
+    const id = draggedTaskID;
+    const armed = dragArmed;
+    const touch = e.changedTouches && e.changedTouches[0];
+    const x = touch ? touch.clientX : 0;
+    const y = touch ? touch.clientY : 0;
+    clearDragState();
+    if (armed && id) dropDraggedTask(id, x, y);
 }
+
+function handleTaskTouchCancel() { clearDragState(); }
 
 function animateProgress() {
     let diff = targetPercent - currentDisplayPercent;
@@ -849,14 +1232,15 @@ function startStopwatch() {
 
 function stopStopwatch() { clearInterval(swInterval); swInterval = null; }
 
-function resetStopwatchMain() { 
-    stopStopwatch(); 
-    if (swSeconds > 0) { 
-        saveTimeToDashboard(swSeconds); 
-        swSeconds = 0; 
+function resetStopwatchMain() {
+    stopStopwatch();
+    if (swSeconds > 0) {
+        /* 2027-01-02: the board stopwatch no longer adds to today's study time */
+        swSeconds = 0;
         localStorage.setItem('tempSwSeconds', 0);
-        updateSwDisplay(); 
-    } 
+        updateSwDisplay();
+        showToast(t('toast.swReset'));
+    }
 }
 
 function getWeekStart(d) {
@@ -867,11 +1251,14 @@ function getWeekStart(d) {
     return new Date(date.setDate(diff)).getTime();
 }
 
+/* a day only counts for the streak once 5 minutes are saved in it */
+const STREAK_MIN_SEC = 300;
+
 function saveTimeToDashboard(seconds, subject, opts) {
     seconds = Math.round(Number(seconds) || 0);
     if (seconds <= 0) return;
     opts = opts || {};
-    let now = new Date();
+    let now = siteDayStart();   /* the site's day starts at 5am */
     let todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     let todayIdx = now.getDay();
     let currentWeek = getWeekStart(now);
@@ -881,31 +1268,36 @@ function saveTimeToDashboard(seconds, subject, opts) {
         resetSubjectWeek();
         studyStats.currentWeekStart = currentWeek;
     }
-
-    if (studyStats.lastStudyDate) {
-        const diffDays = daysBetween(studyStats.lastStudyDate, todayDate);
-        if (diffDays === 1) {
-            studyStats.streak = (studyStats.streak || 0) + 1;
-        } else if (diffDays > 1) {
-            studyStats.streak = 1;
-        } else if (!studyStats.streak) {
-            studyStats.streak = 1;
-        }
-    } else {
-        studyStats.streak = 1;
-    }
     if (!studyStats.currentWeekStart) studyStats.currentWeekStart = currentWeek;
-    studyStats.bestStreak = Math.max(studyStats.bestStreak || 0, studyStats.streak || 0);
 
-    studyStats.lastStudyDate = todayDate.toISOString();
-    studyStats.totalSec += seconds;
-    studyStats.daily[todayIdx] += seconds;
-
+    /* the time always lands in the day, whatever its size */
+    studyStats.totalSec = (Number(studyStats.totalSec) || 0) + seconds;
+    studyStats.daily[todayIdx] = (Number(studyStats.daily[todayIdx]) || 0) + seconds;
     if (subject && SUBJECTS.indexOf(subject) >= 0) {
         studyStats.subjectTotal[subject] = (Number(studyStats.subjectTotal[subject]) || 0) + seconds;
         studyStats.subjectWeek[subject] = (Number(studyStats.subjectWeek[subject]) || 0) + seconds;
     }
-    
+
+    /* the streak counts the day only after STREAK_MIN_SEC of saved study */
+    const dayTotal = Number(studyStats.daily[todayIdx]) || 0;
+    const alreadyCounted = studyStats.lastStudyDate && daysBetween(studyStats.lastStudyDate, todayDate) === 0;
+    if (dayTotal >= STREAK_MIN_SEC && !alreadyCounted) {
+        if (studyStats.lastStudyDate) {
+            const diffDays = daysBetween(studyStats.lastStudyDate, todayDate);
+            if (diffDays === 1) {
+                studyStats.streak = (studyStats.streak || 0) + 1;
+            } else if (diffDays > 1) {
+                studyStats.streak = 1;
+            } else if (!studyStats.streak) {
+                studyStats.streak = 1;
+            }
+        } else {
+            studyStats.streak = 1;
+        }
+        studyStats.lastStudyDate = todayDate.toISOString();
+    }
+    studyStats.bestStreak = Math.max(studyStats.bestStreak || 0, studyStats.streak || 0);
+
     try { localStorage.setItem('studyStats', JSON.stringify(studyStats)); } catch(e) {}
     syncDirty('stats');
     if(document.getElementById('view4').classList.contains('active')) renderDashboard();
@@ -921,7 +1313,7 @@ function renderDashboard() {
     set('stat-streak', `${L(studyStats.streak)} ${streakWord(studyStats.streak)}`);
     set('stat-best', `${L(studyStats.bestStreak || 0)} ${streakWord(studyStats.bestStreak || 0)}`);
 
-    const todayIdx = new Date().getDay();
+    const todayIdx = siteDayStart().getDay();
     set('stat-today', fmtDur(studyStats.daily[todayIdx] || 0));
     const weekTotal = studyStats.daily.reduce((a, b) => a + (Number(b) || 0), 0);
     set('stat-week', fmtDur(weekTotal));
@@ -1591,7 +1983,7 @@ function friendlyDate(value) {
 
 function addStreakDay() {
     normalizeStats();
-    const now = new Date();
+    const now = siteDayStart();
     const today = localDateStr(now);
     if (studyStats.lastManualStreakDate === today) { showToast(t('toast.streakAlready')); return; }
     const before = {
@@ -2088,6 +2480,8 @@ function applyLanguage() {
     if (themeBtn) themeBtn.textContent = document.body.classList.contains('dark-mode') ? t('nav.lightMode') : t('nav.darkMode');
 
     refreshFormLabels();
+    renderQuickPresets();
+    updateFormPreview();
     updateTimerDisplay('study');
     updateTimerDisplay('break');
     updateSwDisplay();
@@ -2159,7 +2553,17 @@ function todayViewSelected() {
     } catch (e) { return 'auto'; }
 }
 
-function realTodayKey() { return DAY_KEYS[new Date().getDay()]; }
+/* The site's day starts at 5am: anything before 5 in the morning still
+   belongs to the day before, so the plan does not flip at midnight. */
+const DAY_START_HOUR = 5;
+
+function siteDayStart() {
+    const d = new Date();
+    if (d.getHours() < DAY_START_HOUR) d.setDate(d.getDate() - 1);
+    return d;
+}
+
+function realTodayKey() { return DAY_KEYS[siteDayStart().getDay()]; }
 
 function todayKey() {
     const picked = todayViewSelected();
@@ -2169,7 +2573,7 @@ function todayKey() {
 /* the date of the day on screen: today when following the clock, otherwise
    that weekday inside the current Sunday-started week */
 function todayViewDate() {
-    const now = new Date();
+    const now = siteDayStart();
     const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const picked = todayViewSelected();
     if (picked === 'auto') return base;
@@ -2220,7 +2624,7 @@ window.addEventListener('resize', syncNavHeight);
    part of a running timer that has not been committed yet, so the line moves
    while a timer runs without the dashboard ever counting it twice. */
 function todayStudiedSec() {
-    let total = Number(studyStats.daily && studyStats.daily[new Date().getDay()]) || 0;
+    let total = Number(studyStats.daily && studyStats.daily[siteDayStart().getDay()]) || 0;
     tasks.forEach(t => {
         if (!t.timerRunning) return;
         const uncommitted = (Number(t.timeSec) || 0) - (Number(t.commitSec) || 0);
@@ -2338,7 +2742,7 @@ function hidePanel() {
 
 /* ---------- the list ---------- */
 
-function todayTaskRow(task) {
+function todayTaskRow(task, dayLabel) {
     const done = !!task.checked;
     const isPanelTask = panelTaskId === task.id;
     const inTimer = isPanelTask && task.timerRunning;
@@ -2351,7 +2755,7 @@ function todayTaskRow(task) {
     return `
         <div class="today-row${inTimer ? ' running' : ''}${done ? ' done' : ''}" data-task-id="${id}">
             <div class="today-main">
-                <span class="today-name">${escapeHtml(task.name)}</span>
+                <span class="today-name">${escapeHtml(task.name)}${dayLabel ? `<span class="today-day-badge">${escapeHtml(dayLabel)}</span>` : ''}</span>
                 <span class="today-accum" id="today-timer-${id}"${hasTime ? '' : ' hidden'}>⏱ ${fmtTaskTimer(liveSec)}</span>
             </div>
             <div class="today-actions">
@@ -2366,24 +2770,56 @@ function todayTaskRow(task) {
         </div>`;
 }
 
+/* plan order: urgent first, then medium, then normal */
+const PRIORITY_RANK = { urgent: 0, medium: 1, normal: 2 };
+function prioRank(p) { return PRIORITY_RANK[p] === undefined ? 3 : PRIORITY_RANK[p]; }
+
+/* tasks whose day already passed this week and are still open */
+function overdueTasks() {
+    const todayIdx = DAY_KEYS.indexOf(realTodayKey());
+    return tasks.filter(task => {
+        if (!task || task.checked) return false;
+        const idx = DAY_KEYS.indexOf(task.location);
+        return idx >= 0 && idx < todayIdx;
+    }).sort((a, b) => {
+        const da = DAY_KEYS.indexOf(a.location), db = DAY_KEYS.indexOf(b.location);
+        if (da !== db) return da - db;
+        return prioRank(a.priority) - prioRank(b.priority);
+    });
+}
+
+function overdueCard(items) {
+    const card = document.createElement('div');
+    card.className = 'today-group today-overdue';
+    card.innerHTML = `
+        <div class="today-group-head">
+            <span class="today-group-name"><span class="today-late-dot">⏰</span><span class="today-group-label">${escapeHtml(t('today.overdue'))}</span></span>
+            <span class="today-group-meta"><span class="today-ratio" dir="ltr">${L(items.length)}</span></span>
+        </div>
+        <div class="today-group-rows">${items.map(task => todayTaskRow(task, DAY_I18N[task.location] ? t(DAY_I18N[task.location]) : '')).join('')}</div>`;
+    return card;
+}
+
 function renderToday() {
     const list = document.getElementById('today-list');
     if (!list) return;
     syncTodayDayPicker();
     const dateEl = document.getElementById('today-date');
     if (dateEl) dateEl.innerText = todayDateLabel();
+    const picked = todayViewSelected();
     const titleEl = document.getElementById('today-title');
     if (titleEl) {
-        const picked = todayViewSelected();
         titleEl.textContent = picked === 'auto' ? t('today.title') : t(DAY_I18N[picked] || 'today.title');
     }
 
     const key = todayKey();
     const todays = tasks.filter(task => task && task.location === key);
+    /* the plan builds itself: what carried over, then what is on today */
+    const overdue = picked === 'auto' ? overdueTasks() : [];
     list.innerHTML = '';
     manualOpenFor = null; // the rows (and any inline entry under them) are rebuilt
 
-    if (!todays.length) {
+    if (!todays.length && !overdue.length) {
         const empty = document.createElement('div');
         empty.className = 'today-empty';
         const pinned = todayViewSelected() !== 'auto';
@@ -2397,10 +2833,12 @@ function renderToday() {
         return;
     }
 
+    if (overdue.length) list.appendChild(overdueCard(overdue));
+
     SUBJECTS.forEach(subject => {
         const group = todays.filter(task => (SUBJECTS.indexOf(task.subject) >= 0 ? task.subject : 'other') === subject);
         if (!group.length) return;
-        group.sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0));
+        group.sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0) || prioRank(a.priority) - prioRank(b.priority));
         const doneCount = group.filter(task => task.checked).length;
         const groupSec = group.reduce((sum, task) => sum + (Number(task.timeSec) || 0), 0);
 

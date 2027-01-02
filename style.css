@@ -129,11 +129,13 @@ body.dark-mode .task-item.normal { background-image: linear-gradient(to right, r
 
 .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: var(--surface); padding: 25px 30px; border-radius: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
 .calendar-header h2 { margin: 0; color: var(--text-main); font-size: 22px; font-weight: 800; }
-.calendar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; align-items: start; }
+.day-col { display: flex; flex-direction: column; min-width: 0; }
 
 /* إزالة النقط من كروت الأيام بس */
-.day-card { background-color: var(--surface); border-radius: 20px; min-height: 280px; max-height: 450px; padding: 20px; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); border: 1px solid var(--border); border-top: 5px solid var(--lavender-dark); transition: 0.3s var(--bounce); overflow-y: auto; }
-.day-title { text-align: center; background: var(--lavender-light); color: var(--text-main); font-weight: 800; padding: 10px; border-radius: 12px; margin-bottom: 18px; font-size: 16px; border: 1px solid var(--border); pointer-events: none;}
+.day-card { background-color: var(--surface); border-radius: 20px; min-height: 280px; max-height: 450px; padding: 30px 20px 20px; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); border: 1px solid var(--border); border-top: 5px solid var(--lavender-dark); transition: 0.3s var(--bounce); overflow-y: auto; }
+/* day name: outside the card, pinned to its top edge, stays visible while scrolling */
+.day-title { position: sticky; top: calc(var(--nav-h, 64px) + 6px); z-index: 30; align-self: center; margin: 0 0 -16px; padding: 7px 22px; text-align: center; background: var(--lavender-light); color: var(--text-main); font-weight: 800; border-radius: 50px; font-size: 15px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); pointer-events: none; white-space: nowrap; }
 .day-card:hover, .day-card.hover { box-shadow: var(--shadow-md); transform: translateY(-5px); border-top-color: var(--baby-blue-dark); }
 .day-card.hover { background-color: var(--baby-blue-light); transform: scale(1.02); }
 .day-card::-webkit-scrollbar { width: 6px; }
@@ -763,4 +765,61 @@ body.app-locked #sync-pill { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
     .today-day-chip { transition: none !important; }
+}
+
+
+/* ============================================================
+   Added 2027-01-02: add-task form (subject chips, lecture fields,
+   repeated-task chips) + long-press drag on touch
+   ============================================================ */
+
+.form-block { margin-bottom: 18px; text-align: start; }
+.form-label { display: block; font-size: 13px; font-weight: 800; color: var(--text-muted); margin: 0 4px 8px; letter-spacing: .2px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { flex: 1 1 calc(33.333% - 8px); min-width: 0; border: 2px solid var(--border); background: var(--bg-main); color: var(--text-main); font-family: inherit; font-weight: 800; font-size: 14px; line-height: 1.2; padding: 12px 6px; border-radius: 14px; cursor: pointer; text-align: center; transition: 0.25s var(--bounce); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.chip:hover { border-color: var(--lavender-dark); }
+.chip:active { transform: scale(0.96); }
+.chip.active { background: var(--chip-color, var(--lavender-dark)); border-color: rgba(74, 74, 104, 0.45); color: #2B2938; box-shadow: 0 6px 16px rgba(181, 161, 217, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.6); transform: translateY(-1px); }
+.chip.active:hover { border-color: rgba(74, 74, 104, 0.6); }
+.chip-auto { --chip-color: var(--lavender-dark); }
+.chip-req { --chip-color: var(--baby-blue-dark); font-size: 13px; padding: 11px 4px; }
+.chip-quick { flex: 1 1 calc(50% - 8px); font-size: 13px; padding: 11px 8px; }
+.chip-quick.press-hold { background: var(--chip-color, var(--lavender-dark)); color: #2B2938; }
+.chip-empty { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--text-muted); padding: 10px 4px; }
+
+.mini-fields { display: flex; gap: 10px; margin-bottom: 10px; }
+.mini-field { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mini-field > span { font-size: 12px; font-weight: 800; color: var(--text-muted); padding-inline-start: 4px; }
+.form-container .mini-field input { padding: 13px 10px; font-size: 16px; text-align: center; font-weight: 700; }
+#task-lecture { letter-spacing: 1px; }
+
+.form-hint { font-size: 12px; font-weight: 700; color: var(--text-muted); margin: 8px 4px 0; text-align: start; }
+.form-preview { margin: 2px 0 18px; padding: 13px 14px; border-radius: 14px; background: var(--lavender-light); border: 1px dashed var(--lavender-dark); text-align: center; min-height: 46px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.form-preview .preview-label { font-size: 11px; font-weight: 800; color: var(--text-muted); letter-spacing: .3px; text-transform: uppercase; }
+.form-preview .preview-value { font-size: 15px; font-weight: 800; color: var(--text-main); word-break: break-word; }
+.ghost-btn { margin-top: 12px; width: 100%; padding: 12px; border-radius: 14px; border: 2px dashed var(--border); background: transparent; color: var(--text-muted); font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: 0.25s var(--bounce); }
+.ghost-btn:hover { border-color: var(--lavender-dark); color: var(--lavender-dark); }
+
+/* long-press drag: a quick swipe scrolls the page, a half-second hold picks the task up */
+.task-item { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.task-item.dragging { opacity: 0.35; transform: scale(0.98); }
+.task-item.drag-ready { box-shadow: 0 0 0 3px rgba(181, 161, 217, 0.45); }
+
+@media (max-width: 480px) {
+    .chip { font-size: 13px; padding: 11px 4px; }
+    .chip-req { font-size: 12px; }
+    .mini-fields { gap: 8px; }
+}
+
+/* ---- 2027-01-02: today's plan, day badge, today's calendar column ---- */
+.today-overdue .today-group-head { background: rgba(226, 149, 149, 0.18); }
+.today-late-dot { font-size: 15px; line-height: 1; }
+.today-day-badge { display: inline-block; margin-inline-start: 8px; padding: 2px 9px; border-radius: 50px; background: var(--bg-main); border: 1px solid var(--border); font-size: 11px; font-weight: 800; color: var(--text-muted); vertical-align: middle; }
+.day-col.is-today .day-title { background: var(--lavender-dark); color: #fff; border-color: var(--lavender-dark); box-shadow: 0 6px 16px rgba(181, 161, 217, 0.45); }
+body.dark-mode .day-col.is-today .day-title { color: #fff; }
+
+/* on phones the nav is tall, so a pinned day name would sit over the card:
+   the name stays outside the card on its top edge instead */
+@media (max-width: 768px) {
+    .day-title { position: static; }
 }

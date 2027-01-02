@@ -15,12 +15,12 @@
         } catch (e) {}
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261230m">
+    <link rel="stylesheet" href="style.css?v=20270102a">
     <!-- Firebase (compat build: plain scripts, no build step needed on GitHub Pages) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-    <script src="script.js?v=20261230m" defer></script>
+    <script src="script.js?v=20270102a" defer></script>
 </head>
 <body class="app-locked">
 
@@ -101,8 +101,48 @@
     <div id="view1" class="view active">
         <div class="form-container fade-in-up">
             <h2 id="form-title" data-i18n="form.newTitle">New Study Task</h2>
+            <input type="hidden" id="task-subject" value="auto">
+
+            <div class="form-block">
+                <span class="form-label" data-i18n="form.subjectLabel">Subject</span>
+                <div class="chip-row subject-chips" id="subject-chips">
+                    <button type="button" class="chip chip-auto active" data-subject="auto" onclick="pickSubject('auto')"><span data-i18n="form.autoChip">Auto</span></button>
+                    <button type="button" class="chip" data-subject="arabic" style="--chip-color:#B5A1D9" onclick="pickSubject('arabic')"><span data-i18n="subject.arabic">Arabic</span></button>
+                    <button type="button" class="chip" data-subject="english" style="--chip-color:#9FB4D4" onclick="pickSubject('english')"><span data-i18n="subject.english">English</span></button>
+                    <button type="button" class="chip" data-subject="programming" style="--chip-color:#55E6C1" onclick="pickSubject('programming')"><span data-i18n="subject.programming">Programming</span></button>
+                    <button type="button" class="chip" data-subject="history" style="--chip-color:#FDCB6E" onclick="pickSubject('history')"><span data-i18n="subject.history">History</span></button>
+                    <button type="button" class="chip" data-subject="other" style="--chip-color:#E29595" onclick="pickSubject('other')"><span data-i18n="subject.other">Other</span></button>
+                </div>
+            </div>
+
+            <div class="form-block">
+                <div class="mini-fields">
+                    <label class="mini-field">
+                        <span data-i18n="form.lectureLabel">Lecture no.</span>
+                        <input type="text" id="task-lecture" inputmode="numeric" maxlength="4" autocomplete="off" oninput="onLectureInput()">
+                    </label>
+                    <label class="mini-field">
+                        <span data-i18n="form.unitLabel">Unit</span>
+                        <input type="text" id="task-unit" maxlength="12" autocomplete="off" oninput="updateFormPreview()">
+                    </label>
+                </div>
+                <div class="chip-row req-chips" id="req-chips">
+                    <button type="button" class="chip chip-req" data-req="explain" onclick="pickReq('explain')"><span data-i18n="req.explain">Explain</span></button>
+                    <button type="button" class="chip chip-req" data-req="review" onclick="pickReq('review')"><span data-i18n="req.review">Review</span></button>
+                    <button type="button" class="chip chip-req" data-req="homework" onclick="pickReq('homework')"><span data-i18n="req.homework">Homework</span></button>
+                    <button type="button" class="chip chip-req" data-req="practice" onclick="pickReq('practice')"><span data-i18n="req.practice">Practice</span></button>
+                    <button type="button" class="chip chip-req" data-req="exam" onclick="pickReq('exam')"><span data-i18n="req.exam">Exam</span></button>
+                </div>
+            </div>
+
+            <div class="form-block">
+                <span class="form-label" data-i18n="form.quickLabel">Repeated tasks</span>
+                <div class="chip-row quick-chips" id="quick-chips"></div>
+                <p class="form-hint" data-i18n="form.quickHint">One tap adds it. Press and hold to delete.</p>
+            </div>
+
             <div class="input-group">
-                <input type="text" id="task-name" data-i18n-ph="form.namePh" placeholder="What do you need to study?">
+                <input type="text" id="task-name" data-i18n-ph="form.namePh" placeholder="Task name (optional)" oninput="updateFormPreview()">
             </div>
             <div class="input-group">
                 <select id="task-priority">
@@ -111,17 +151,11 @@
                     <option value="normal" data-i18n="prio.normal">Normal</option>
                 </select>
             </div>
-            <div class="input-group">
-                <select id="task-subject" data-i18n-title="form.subjectTitle" title="Subject">
-                    <option value="auto" data-i18n="subject.auto">Auto (from task name)</option>
-                    <option value="arabic" data-i18n="subject.arabic">Arabic</option>
-                    <option value="english" data-i18n="subject.english">English</option>
-                    <option value="programming" data-i18n="subject.programming">Programming</option>
-                    <option value="history" data-i18n="subject.history">History</option>
-                    <option value="other" data-i18n="subject.other">Other</option>
-                </select>
-            </div>
+
+            <div class="form-preview" id="form-preview" aria-live="polite"></div>
+
             <button onclick="saveTask()" id="save-btn" class="primary-btn" data-i18n="form.save">Save Task</button>
+            <button type="button" class="ghost-btn" id="save-preset-btn" onclick="saveCurrentAsPreset()"><span data-i18n="form.savePreset">Save as repeated</span></button>
         </div>
     </div>
 
@@ -176,13 +210,34 @@
                     <h2 data-i18n="cal.title">Study Calendar</h2>
                 </div>
                 <div class="calendar-grid">
-                    <div class="day-card" id="sunday"><div class="day-title" data-i18n="day.sun">Sunday</div></div>
-                    <div class="day-card" id="monday"><div class="day-title" data-i18n="day.mon">Monday</div></div>
-                    <div class="day-card" id="tuesday"><div class="day-title" data-i18n="day.tue">Tuesday</div></div>
-                    <div class="day-card" id="wednesday"><div class="day-title" data-i18n="day.wed">Wednesday</div></div>
-                    <div class="day-card" id="thursday"><div class="day-title" data-i18n="day.thu">Thursday</div></div>
-                    <div class="day-card" id="friday"><div class="day-title" data-i18n="day.fri">Friday</div></div>
-                    <div class="day-card" id="saturday"><div class="day-title" data-i18n="day.sat">Saturday</div></div>
+                    <div class="day-col">
+                        <div class="day-title" data-i18n="day.sun">Sunday</div>
+                        <div class="day-card" id="sunday"></div>
+                    </div>
+                    <div class="day-col">
+                        <div class="day-title" data-i18n="day.mon">Monday</div>
+                        <div class="day-card" id="monday"></div>
+                    </div>
+                    <div class="day-col">
+                        <div class="day-title" data-i18n="day.tue">Tuesday</div>
+                        <div class="day-card" id="tuesday"></div>
+                    </div>
+                    <div class="day-col">
+                        <div class="day-title" data-i18n="day.wed">Wednesday</div>
+                        <div class="day-card" id="wednesday"></div>
+                    </div>
+                    <div class="day-col">
+                        <div class="day-title" data-i18n="day.thu">Thursday</div>
+                        <div class="day-card" id="thursday"></div>
+                    </div>
+                    <div class="day-col">
+                        <div class="day-title" data-i18n="day.fri">Friday</div>
+                        <div class="day-card" id="friday"></div>
+                    </div>
+                    <div class="day-col">
+                        <div class="day-title" data-i18n="day.sat">Saturday</div>
+                        <div class="day-card" id="saturday"></div>
+                    </div>
                 </div>
             </div>
         </div>
