@@ -650,6 +650,31 @@ function parseLecture(name) {
     return isFinite(n) && n > 0 ? n : 0;
 }
 
+/* Display-only order for a task name: «محاضرة ١٢ · Workshop part 2 · Unit 3 — مراجعة»
+   The stored name is never touched — this only decides how it is read on the card:
+   the lecture number first, then the rest of the name, then the unit and what is
+   needed for it. A name with no lecture part is shown exactly as it is stored. */
+const TASK_NAME_SEP = /\s+[—–|·]\s+|\s+-\s+/;
+const TASK_LECTURE_PART = /^(?:محاضرة|محاضره|lecture|lec\.?)\s*[#:٫]?\s*[0-9٠-٩]+$/i;
+const TASK_LECTURE_SHORT = /^L\s*[0-9٠-٩]+$/i;
+const TASK_UNIT_PART = /^(?:unit|وحدة|الوحدة)\b/i;
+
+function taskDisplayName(task) {
+    const name = String((task && task.name) || '');
+    const parts = name.split(TASK_NAME_SEP).map(p => p.trim()).filter(Boolean);
+    if (parts.length < 2) return name;
+    const lectureIndex = parts.findIndex(p => TASK_LECTURE_PART.test(p) || TASK_LECTURE_SHORT.test(p));
+    if (lectureIndex < 0) return name;
+    let unitIndex = -1;
+    for (let i = 0; i < parts.length; i++) {
+        if (i !== lectureIndex && TASK_UNIT_PART.test(parts[i])) { unitIndex = i; break; }
+    }
+    const lecture = parts[lectureIndex];
+    const middle = parts.filter((p, i) => i !== lectureIndex && (unitIndex < 0 || i < unitIndex)).join(' — ');
+    const tail = unitIndex >= 0 ? parts.slice(unitIndex).join(' — ') : '';
+    return [lecture, middle, tail].filter(Boolean).join(' · ');
+}
+
 function suggestNextLecture(subject) {
     let max = 0;
     (tasks || []).forEach(task => {
@@ -1020,27 +1045,28 @@ function renderTasks() {
         const isChecked = task.checked ? 'checked' : '';
         const subjectOptions = SUBJECTS.map(s => `<option value="${s}"${task.subject === s ? ' selected' : ''}>${escapeHtml(t('subject.' + s))}</option>`).join('');
         const timerTitle = task.timerRunning ? t('timer.stopTitle') : t('timer.startTitle');
+        const shownName = taskDisplayName(task);
+        div.style.setProperty('--stripe-subject', SUBJECT_COLORS[task.subject] || 'var(--lavender-dark)');
 
         div.innerHTML = `
-            <div class="task-info">
+            <span class="task-rings" aria-hidden="true"><i></i><i></i></span>
+            <div class="task-top">
+                <span class="task-text" dir="auto" title="${escapeHtml(task.name)}">${escapeHtml(shownName)}</span>
+                <div class="task-actions">
+                    <button class="btn-edit bouncy-hover" onclick="editTask('${task.id}')" title="${escapeHtml(t('task.edit'))}">✎</button>
+                    <button class="btn-delete bouncy-hover" onclick="deleteTask('${task.id}')" title="${escapeHtml(t('task.delete'))}">✕</button>
+                </div>
+            </div>
+            <div class="task-controls">
                 <label class="custom-checkbox-wrapper" ${showCheckbox}>
                     <input type="checkbox" onchange="toggleCheck('${task.id}')" ${isChecked}>
                     <span class="checkmark"></span>
                 </label>
-                <div class="task-body">
-                    <span class="task-text">${escapeHtml(task.name)}</span>
-                    <div class="task-meta">
-                        <select class="subject-select" title="${escapeHtml(t('form.subjectTitle'))}" onchange="setTaskSubject('${task.id}', this.value)">${subjectOptions}</select>
-                        <button type="button" class="task-timer-btn${task.timerRunning ? ' running' : ''}" onclick="toggleTaskTimer('${task.id}')" title="${escapeHtml(timerTitle)}">
-                            <span class="tt-icon">${task.timerRunning ? '⏸' : '▶'}</span>
-                            <span class="tt-time" id="timer-${task.id}">${fmtTaskTimer(task.timeSec)}</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div class="task-actions">
-                <button class="btn-edit bouncy-hover" onclick="editTask('${task.id}')" title="${escapeHtml(t('task.edit'))}">✎</button>
-                <button class="btn-delete bouncy-hover" onclick="deleteTask('${task.id}')" title="${escapeHtml(t('task.delete'))}">✕</button>
+                <select class="subject-select" title="${escapeHtml(t('form.subjectTitle'))}" onchange="setTaskSubject('${task.id}', this.value)">${subjectOptions}</select>
+                <button type="button" class="task-timer-btn${task.timerRunning ? ' running' : ''}" onclick="toggleTaskTimer('${task.id}')" title="${escapeHtml(timerTitle)}">
+                    <span class="tt-icon">${task.timerRunning ? '⏸' : '▶'}</span>
+                    <span class="tt-time" id="timer-${task.id}">${fmtTaskTimer(task.timeSec)}</span>
+                </button>
             </div>
         `;
         const container = document.getElementById(task.location) || savedTasksContainer;
@@ -1092,7 +1118,7 @@ function clearDragHold() {
 
 function handleTaskTouchStart(e) {
     const tag = e.target.tagName.toLowerCase();
-    if (tag === 'button' || tag === 'input' || tag === 'select' || tag === 'option' || e.target.classList.contains('checkmark') || e.target.closest('.task-meta')) return;
+    if (tag === 'button' || tag === 'input' || tag === 'select' || tag === 'option' || e.target.classList.contains('checkmark') || e.target.closest('.task-controls')) return;
     const el = this;
     const touch = e.touches[0];
     clearDragHold();
