@@ -186,6 +186,10 @@ const I18N = {
         'travel.buddyNear': 'So close! A little more 💪',
         'travel.buddyDone': 'You arrived! Congrats 🎉',
         'travel.buddyTitle': 'Talk to me',
+        'travel.book': 'Book now', 'travel.bookTo': 'Book now to {country}', 'travel.bookNone': 'Pick a country first',
+        'travel.tkBrand': 'Study flight', 'travel.tkConfirmed': 'Confirmed', 'travel.tkFrom': 'Cairo',
+        'travel.tkFlight': 'Flight time', 'travel.tkStudy': 'Study hours', 'travel.tkProgress': 'Progress',
+        'travel.tkClose': 'Back', 'travel.tkGo': "Let's fly",
     },
     ar: {
         'page.title': 'مساحة المذاكرة | تركيز كامل',
@@ -361,6 +365,10 @@ const I18N = {
         'travel.buddyNear': 'قربتي أوي! فاضل شوية 💪',
         'travel.buddyDone': 'وصلتي! مبروك 🎉',
         'travel.buddyTitle': 'كلميني',
+        'travel.book': 'احجزي الآن', 'travel.bookTo': 'احجزي الآن إلى {country}', 'travel.bookNone': 'اختاري دولة الأول',
+        'travel.tkBrand': 'رحلة مذاكرة', 'travel.tkConfirmed': 'مؤكدة', 'travel.tkFrom': 'القاهرة',
+        'travel.tkFlight': 'مدة الرحلة', 'travel.tkStudy': 'ساعات المذاكرة', 'travel.tkProgress': 'التقدم',
+        'travel.tkClose': 'رجوع', 'travel.tkGo': 'يلا نطير',
     }
 };
 
@@ -4591,6 +4599,27 @@ const TV_COLORS = {
     light: { o1: '#E8F2FD', o2: '#CFE0F5', o3: '#B3CAE8', land: '#FFFFFF', other: '#F2EEFA', edge: 'rgba(159,180,212,0.85)', grid: 'rgba(159,180,212,0.28)', limb: 'rgba(159,180,212,0.55)', route: 'rgba(124,106,168,0.85)', plane: '#5D4E8C' }
 };
 
+/* major airports: the little lights that switch on around the globe */
+const TV_AIRPORTS = [
+    { c: 'CAI', lat: 30.112, lon: 31.397 }, { c: 'CMN', lat: 33.367, lon: -7.59 }, { c: 'ALG', lat: 36.694, lon: 3.215 },
+    { c: 'LOS', lat: 6.577, lon: 3.321 }, { c: 'ADD', lat: 8.978, lon: 38.799 }, { c: 'NBO', lat: -1.319, lon: 36.928 },
+    { c: 'JNB', lat: -26.14, lon: 28.247 }, { c: 'CPT', lat: -33.974, lon: 18.604 }, { c: 'DXB', lat: 25.25, lon: 55.371 },
+    { c: 'DOH', lat: 25.273, lon: 51.608 }, { c: 'IST', lat: 41.275, lon: 28.732 }, { c: 'TLV', lat: 32.011, lon: 34.887 },
+    { c: 'LHR', lat: 51.471, lon: -0.46 }, { c: 'CDG', lat: 49.009, lon: 2.554 }, { c: 'FRA', lat: 50.027, lon: 8.558 },
+    { c: 'AMS', lat: 52.309, lon: 4.764 }, { c: 'MAD', lat: 40.493, lon: -3.572 }, { c: 'FCO', lat: 41.805, lon: 12.252 },
+    { c: 'ATH', lat: 37.936, lon: 23.945 }, { c: 'SVO', lat: 55.977, lon: 37.387 }, { c: 'DEL', lat: 28.556, lon: 77.095 },
+    { c: 'BOM', lat: 19.089, lon: 72.868 }, { c: 'PEK', lat: 40.077, lon: 116.597 }, { c: 'PVG', lat: 31.143, lon: 121.805 },
+    { c: 'HKG', lat: 22.312, lon: 113.915 }, { c: 'TPE', lat: 25.078, lon: 121.233 }, { c: 'ICN', lat: 37.469, lon: 126.451 },
+    { c: 'HND', lat: 35.55, lon: 139.787 }, { c: 'SIN', lat: 1.35, lon: 103.994 }, { c: 'BKK', lat: 13.681, lon: 100.747 },
+    { c: 'KUL', lat: 2.746, lon: 101.71 }, { c: 'CGK', lat: -6.126, lon: 106.656 }, { c: 'MNL', lat: 14.509, lon: 121.02 },
+    { c: 'JFK', lat: 40.639, lon: -73.779 }, { c: 'ORD', lat: 41.979, lon: -87.905 }, { c: 'LAX', lat: 33.943, lon: -118.408 },
+    { c: 'MIA', lat: 25.796, lon: -80.29 }, { c: 'YYZ', lat: 43.676, lon: -79.629 }, { c: 'MEX', lat: 19.436, lon: -99.07 },
+    { c: 'BOG', lat: 4.702, lon: -74.147 }, { c: 'LIM', lat: -12.022, lon: -77.114 }, { c: 'GRU', lat: -23.431, lon: -46.47 },
+    { c: 'EZE', lat: -34.822, lon: -58.536 }, { c: 'SYD', lat: -33.946, lon: 151.177 }, { c: 'PER', lat: -31.94, lon: 115.967 },
+    { c: 'MEL', lat: -37.671, lon: 144.838 }, { c: 'AKL', lat: -37.012, lon: 174.786 }
+];
+const TV_AIR = { head: 0, timer: 0, step: 115, life: 5 };
+
 function tvDeg(d) { return d * Math.PI / 180; }
 
 function tvVec(lonDeg, latDeg) {
@@ -4670,6 +4699,109 @@ function tvPlanePath(ctx, x, y, ang, sc, color) {
     ctx.fillStyle = color;
     ctx.fill();
     ctx.restore();
+}
+
+/* the airport lights: each one switches on, glows, then fades as the next lights up */
+function tvDrawAirports(ctx) {
+    const light = travelState.mode === 'light';
+    const n = TV_AIRPORTS.length;
+    const head = (typeof window.tvAirPhase === 'number') ? window.tvAirPhase : TV_AIR.head;
+    for (let i = 0; i < n; i++) {
+        const a = TV_AIRPORTS[i];
+        const p = tvPoint(a.lon, a.lat);
+        if (p.z <= 0.12) continue;
+        const fade = Math.min(1, (p.z - 0.12) / 0.3);
+        if (light) {
+            ctx.globalAlpha = fade * 0.55;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#7C8AA8';
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            continue;
+        }
+        let d = (head - i + n) % n;
+        const lit = d < TV_AIR.life ? 1 - d / TV_AIR.life : 0;
+        const halo = 3.8 + lit * 15;
+        ctx.globalAlpha = fade;
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, halo);
+        g.addColorStop(0, 'rgba(238, 250, 255, ' + (0.36 + lit * 0.6).toFixed(3) + ')');
+        g.addColorStop(0.38, 'rgba(150, 212, 255, ' + (0.13 + lit * 0.3).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(120, 190, 255, 0)');
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, halo, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.5 + lit * 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = lit > 0.12 ? '#FFFFFF' : 'rgba(214, 236, 255, 0.88)';
+        ctx.fill();
+        if (lit > 0.45) {
+            const fl = 4.5 + lit * 8;
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.75 * lit).toFixed(3) + ')';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(p.x - fl, p.y); ctx.lineTo(p.x + fl, p.y);
+            ctx.moveTo(p.x, p.y - fl); ctx.lineTo(p.x, p.y + fl);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.34 * lit).toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            const dg = fl * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(p.x - dg, p.y - dg); ctx.lineTo(p.x + dg, p.y + dg);
+            ctx.moveTo(p.x + dg, p.y - dg); ctx.lineTo(p.x - dg, p.y + dg);
+            ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    }
+}
+
+/* a desk pin pushed into the country she has finished */
+function tvDrawPin(ctx, x, y) {
+    const light = travelState.mode === 'light';
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(x, y + 1.5, 6.5, 2.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = light ? 'rgba(60, 50, 90, 0.22)' : 'rgba(0, 0, 0, 0.45)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y - 14);
+    ctx.strokeStyle = light ? '#8C88A0' : '#DCE6F7';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    const hy = y - 20;
+    const g = ctx.createRadialGradient(x - 2.4, hy - 3, 0.6, x, hy, 8.4);
+    g.addColorStop(0, '#FFFFFF');
+    g.addColorStop(0.3, light ? '#F08A8A' : '#FF9E9E');
+    g.addColorStop(1, light ? '#C9484F' : '#D8434F');
+    ctx.beginPath();
+    ctx.arc(x, hy, 7.2, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.shadowColor = light ? 'rgba(201, 72, 79, 0.35)' : 'rgba(255, 140, 150, 0.6)';
+    ctx.shadowBlur = 11;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(x, hy, 7.2, 0, Math.PI * 2);
+    ctx.strokeStyle = light ? 'rgba(120, 40, 50, 0.35)' : 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x - 2.3, hy - 2.6, 1.9, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fill();
+    ctx.restore();
+}
+
+function tvAirStart() {
+    if (TV_AIR.timer || typeof window.tvAirPhase === 'number') return;
+    TV_AIR.timer = setInterval(function () {
+        TV_AIR.head = (TV_AIR.head + 1) % TV_AIRPORTS.length;
+        const pg = document.getElementById('view6');
+        if (travelState.mode === 'dark' && pg && pg.classList.contains('active')) tvSchedule();
+    }, TV_AIR.step);
 }
 
 function tvDraw() {
@@ -4768,6 +4900,9 @@ function tvDraw() {
     });
     if (travelState.dest && TRAVEL_GEO[travelState.dest]) tvDrawCountry(travelState.dest, true);
 
+    /* airport lights */
+    tvDrawAirports(ctx);
+
     /* flight path */
     const pr = travelProgress();
     if (pr) {
@@ -4793,7 +4928,7 @@ function tvDraw() {
         const v1 = tvSlerp(a, b, t);
         const v2 = tvSlerp(a, b, Math.min(1, t + 0.02));
         const s1 = tvScreen(tvRot(v1)), s2 = tvScreen(tvRot(v2));
-        if (s1.z > 0.05) {
+        if (s1.z > 0.05 && !pr.arrived) {
             const ang = Math.atan2(s2.y - s1.y, s2.x - s1.x);
             ctx.beginPath();
             ctx.arc(s1.x, s1.y, 11, 0, Math.PI * 2);
@@ -4807,25 +4942,22 @@ function tvDraw() {
         if (dm.z > 0.02) {
             const rc = TV_REGION_COLOR[pr.d.r];
             if (pr.arrived) {
+                tvDrawPin(ctx, dm.x, dm.y);
+            } else {
                 ctx.beginPath();
-                ctx.arc(dm.x, dm.y, 11, 0, Math.PI * 2);
-                ctx.strokeStyle = '#55E6C1';
-                ctx.lineWidth = 2;
+                ctx.arc(dm.x, dm.y, 6.4, 0, Math.PI * 2);
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(dm.x, dm.y, 3.6, 0, Math.PI * 2);
+                ctx.fillStyle = rc;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(dm.x, dm.y, 1.3, 0, Math.PI * 2);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fill();
             }
-            ctx.beginPath();
-            ctx.arc(dm.x, dm.y, 6.4, 0, Math.PI * 2);
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(dm.x, dm.y, 3.6, 0, Math.PI * 2);
-            ctx.fillStyle = rc;
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(dm.x, dm.y, 1.3, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fill();
 
             /* name pill above the marker */
             const label = travelName(pr.d);
@@ -4835,7 +4967,7 @@ function tvDraw() {
             const tw = ctx.measureText(label).width;
             const lw = tw + 18, lh = 21, rr = 10;
             const lx = Math.max(6 + lw / 2, Math.min(TV_G.size - 6 - lw / 2, dm.x));
-            const ly = Math.max(16, dm.y - 30);
+            const ly = Math.max(16, dm.y - (pr.arrived ? 46 : 30));
             ctx.beginPath();
             ctx.moveTo(lx - lw / 2 + rr, ly - lh / 2);
             ctx.lineTo(lx + lw / 2 - rr, ly - lh / 2);
@@ -4937,6 +5069,7 @@ function tvInit() {
     if (!cv || TV_G.ready) return;
     TV_G.ready = true;
     tvResize();
+    tvAirStart();
     if (!TV_G.rot && !TV_G.tilt) {
         const pd = travelProgress();
         if (pd) {
@@ -5003,6 +5136,7 @@ function renderTravel() {
     travelRenderMapState();
     travelRenderJourney();
     travelRenderList();
+    travelRenderBook();
 }
 
 function travelRenderJourney() {
@@ -5027,7 +5161,7 @@ function travelRenderJourney() {
 
     const d = p.d;
     journey.hidden = false;
-    if (picker) picker.hidden = true;
+    if (picker) picker.hidden = false;
     if (pill) pill.textContent = travelName(d);
     if (hint) hint.textContent = travelRatioText();
 
@@ -5058,6 +5192,43 @@ function travelRenderJourney() {
         if (arriveTxt) arriveTxt.textContent = t('travel.arrivedMsg', { country: travelName(d) });
     }
     if (newBtn) newBtn.hidden = !p.arrived;
+}
+
+/* ---------------- the ticket ---------------- */
+function travelTicketDest() {
+    const p = travelProgress();
+    return p ? p.d : null;
+}
+
+function travelRenderBook() {
+    const btn = document.getElementById('tv-book');
+    if (!btn) return;
+    const d = travelTicketDest();
+    const txt = document.getElementById('tv-book-txt');
+    btn.disabled = !d;
+    if (txt) txt.textContent = d ? t('travel.bookTo', { country: travelName(d) }) : t('travel.bookNone');
+}
+
+function travelOpenTicket() {
+    const d = travelTicketDest();
+    if (!d) { travelOpenPicker(); return; }
+    const box = document.getElementById('tv-ticket');
+    if (!box) return;
+    const p = travelProgress();
+    const set = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('tv-tk-code', d.c);
+    set('tv-tk-city', travelName(d));
+    set('tv-tk-flight', travelHoursTxt(d.h));
+    set('tv-tk-study', travelHoursTxt(d.h * TRAVEL_STUDY_PER_FLIGHT_HOUR));
+    set('tv-tk-pct', L(String(Math.round(p ? p.pct : 0))) + '%');
+    set('tv-tk-no', 'TV-2027-' + d.c);
+    box.classList.toggle('night', travelState.mode === 'dark');
+    box.classList.add('on');
+}
+
+function travelCloseTicket() {
+    const box = document.getElementById('tv-ticket');
+    if (box) box.classList.remove('on');
 }
 
 function travelRenderList() {

@@ -530,8 +530,49 @@
             <h3 class="tv-picker-title" data-i18n="travel.pickTitle">Pick your destination</h3>
             <input type="text" id="tv-search" class="tv-search" data-i18n-ph="travel.searchPh" placeholder="Search a country…" oninput="travelRenderList()" autocomplete="off" autocapitalize="none" spellcheck="false">
             <div class="tv-list" id="tv-list"></div>
+            <button type="button" class="tv-book" id="tv-book" onclick="travelOpenTicket()">
+                <span class="tv-book-ic">🎫</span>
+                <span id="tv-book-txt">Book now</span>
+            </button>
         </div>
+
     </div>
+
+        <div id="tv-ticket" class="tv-tk-overlay" onclick="if (event.target === this) travelCloseTicket()">
+            <div class="tv-tk" role="dialog" aria-modal="true">
+                <div class="tv-tk-band">
+                    <span class="tv-tk-brand"><span class="tv-tk-ic">✈</span><span data-i18n="travel.tkBrand">Study flight</span></span>
+                    <span class="tv-tk-chip" data-i18n="travel.tkConfirmed">Confirmed</span>
+                </div>
+                <div class="tv-tk-body">
+                    <div class="tv-tk-route">
+                        <div class="tv-tk-end">
+                            <span class="tv-tk-code">CAI</span>
+                            <span class="tv-tk-city" data-i18n="travel.tkFrom">Cairo</span>
+                        </div>
+                        <div class="tv-tk-mid"><span class="tv-tk-line"></span><span class="tv-tk-plane">✈</span><span class="tv-tk-line"></span></div>
+                        <div class="tv-tk-end tv-tk-end-r">
+                            <span class="tv-tk-code" id="tv-tk-code">---</span>
+                            <span class="tv-tk-city" id="tv-tk-city">---</span>
+                        </div>
+                    </div>
+                    <div class="tv-tk-rows">
+                        <div class="tv-tk-row"><span class="tv-tk-k" data-i18n="travel.tkFlight">Flight time</span><span class="tv-tk-v" id="tv-tk-flight">--</span></div>
+                        <div class="tv-tk-row"><span class="tv-tk-k" data-i18n="travel.tkStudy">Study hours</span><span class="tv-tk-v" id="tv-tk-study">--</span></div>
+                        <div class="tv-tk-row"><span class="tv-tk-k" data-i18n="travel.tkProgress">Progress</span><span class="tv-tk-v" id="tv-tk-pct">--</span></div>
+                    </div>
+                </div>
+                <div class="tv-tk-perf"></div>
+                <div class="tv-tk-stub">
+                    <span class="tv-tk-bars"></span>
+                    <span class="tv-tk-no" id="tv-tk-no">TV-2027-XXX</span>
+                </div>
+                <div class="tv-tk-actions">
+                    <button type="button" class="tv-tk-close" onclick="travelCloseTicket()" data-i18n="travel.tkClose">Back</button>
+                    <button type="button" class="tv-tk-go" onclick="travelCloseTicket()" data-i18n="travel.tkGo">Let's fly</button>
+                </div>
+            </div>
+        </div>
 
     <div id="tv-confirm" class="tv-confirm-overlay">
         <div class="tv-confirm-card">
