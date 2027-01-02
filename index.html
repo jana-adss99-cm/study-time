@@ -15,12 +15,12 @@
         } catch (e) {}
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20270102b">
+    <link rel="stylesheet" href="style.css?v=20270102c">
     <!-- Firebase (compat build: plain scripts, no build step needed on GitHub Pages) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-    <script src="script.js?v=20270102b" defer></script>
+    <script src="script.js?v=20270102c" defer></script>
 </head>
 <body class="app-locked">
 
@@ -86,6 +86,7 @@
             <button onclick="switchTab('view3')" id="btn-view3" data-i18n="nav.board">Board</button>
             <button onclick="switchTab('view4')" id="btn-view4" data-i18n="nav.stats">Stats</button>
             <button onclick="switchTab('view5')" id="btn-view5" data-i18n="nav.today">Today</button>
+            <button onclick="switchTab('view6')" id="btn-view6" data-i18n="nav.travel">Travel</button>
         </div>
         <div style="display:flex; gap: 10px; align-items: center;">
             <div class="lang-switch" id="lang-switch" role="group" data-i18n-title="nav.langTitle" title="Switch language">
@@ -442,6 +443,105 @@
             </div>
         </div>
         <div id="today-list" class="today-list fade-in-up" style="animation-delay: 0.1s;"></div>
+    </div>
+
+
+    <div id="view6" class="view travel-page">
+        <div class="tv-head">
+            <div class="tv-head-text">
+                <h2 class="tv-title" data-i18n="travel.title">Travel</h2>
+                <p class="tv-sub" data-i18n="travel.sub">Every study hour flies you closer</p>
+            </div>
+            <div class="tv-mode" role="group" data-i18n-title="travel.modeTitle" title="Theme for this page only">
+                <button type="button" id="tv-mode-light" class="tv-mode-btn" onclick="setTravelMode('light')" aria-pressed="false"><span>☀️</span><span data-i18n="travel.light">Light</span></button>
+                <button type="button" id="tv-mode-dark" class="tv-mode-btn" onclick="setTravelMode('dark')" aria-pressed="true"><span>🌙</span><span data-i18n="travel.dark">Dark</span></button>
+            </div>
+        </div>
+
+    <div id="tv-buddy" class="tv-buddy-dock" aria-live="polite">
+        <div class="tv-buddy-inner">
+            <svg class="tv-buddy-svg" id="tv-buddy-svg" viewBox="0 0 100 100" role="button" tabindex="0" data-i18n-title="travel.buddyTitle" title="Talk to me">
+                <defs>
+                    <linearGradient id="tvCharBody" x1="0" y1="0" x2="0.2" y2="1">
+                        <stop offset="0" stop-color="#DCCEF3"/>
+                        <stop offset="1" stop-color="#A98FD1"/>
+                    </linearGradient>
+                    <linearGradient id="tvCharCap" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#7DEFD1"/>
+                        <stop offset="1" stop-color="#3FD1B0"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="50" cy="90" rx="23" ry="4.6" fill="rgba(74, 74, 104, 0.18)"/>
+                <ellipse cx="41" cy="81" rx="8" ry="5" fill="#8B76B8"/>
+                <ellipse cx="59" cy="81" rx="8" ry="5" fill="#8B76B8"/>
+                <ellipse cx="25" cy="60" rx="5.5" ry="9" fill="#B9A5DC" transform="rotate(-22 25 60)"/>
+                <ellipse cx="75" cy="60" rx="5.5" ry="9" fill="#B9A5DC" transform="rotate(22 75 60)"/>
+                <ellipse cx="50" cy="58" rx="26" ry="23" fill="url(#tvCharBody)"/>
+                <path d="M50 20 L79 32 L50 44 L21 32 Z" fill="url(#tvCharCap)"/>
+                <rect x="35" y="27" width="30" height="11" rx="5.5" fill="#33C4A4"/>
+                <path d="M79 32 L79 47" stroke="#FDCB6E" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="79" cy="49" r="3.6" fill="#FDCB6E"/>
+                <circle cx="41" cy="57" r="5.6" fill="#2C2A3A"/>
+                <circle cx="59" cy="57" r="5.6" fill="#2C2A3A"/>
+                <circle cx="42.9" cy="55" r="1.9" fill="#FFFFFF"/>
+                <circle cx="60.9" cy="55" r="1.9" fill="#FFFFFF"/>
+                <circle cx="31" cy="67" r="4.2" fill="#E29595" opacity="0.6"/>
+                <circle cx="69" cy="67" r="4.2" fill="#E29595" opacity="0.6"/>
+                <path d="M44 69 Q50 75 56 69" stroke="#2C2A3A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="tv-bubble" id="tv-bubble"><span id="tv-bubble-txt"></span></div>
+        </div>
+    </div>
+
+        <div class="tv-map-card">
+            <div class="tv-map-top">
+                <span class="tv-from"><span class="tv-from-dot"></span><span data-i18n="travel.from">From Cairo</span></span>
+                <span class="tv-dest-pill" id="tv-dest-pill" data-i18n="travel.noDest">No destination yet</span>
+            </div>
+            <div class="tv-map-wrap">
+                <canvas id="tv-globe" class="tv-globe" role="img" aria-label="World globe" data-i18n-title="travel.globeTitle" title="Spin the globe"></canvas>
+            </div>
+            <div class="tv-arrive" id="tv-arrive" hidden>
+                <span>🎉</span>
+                <span id="tv-arrive-txt"></span>
+            </div>
+            <p class="tv-hint" id="tv-hint" data-i18n="travel.hint">Spin the globe and pick a country from the list</p>
+        </div>
+
+        <div class="tv-journey" id="tv-journey" hidden>
+            <div class="tv-j-top">
+                <span class="tv-code" id="tv-j-code">--</span>
+                <div class="tv-j-names">
+                    <span class="tv-j-name" id="tv-j-name"></span>
+                    <span class="tv-j-flight" id="tv-j-flight"></span>
+                </div>
+                <button type="button" class="tv-j-change" id="tv-j-change" onclick="travelOpenPicker()" data-i18n="travel.change">Change</button>
+            </div>
+            <div class="tv-bar"><div class="tv-bar-fill" id="tv-bar-fill"></div></div>
+            <div class="tv-j-nums">
+                <span class="tv-j-pct" id="tv-j-pct">0%</span>
+                <span class="tv-j-hours" id="tv-j-hours"></span>
+            </div>
+            <p class="tv-j-note" id="tv-j-note"></p>
+            <button type="button" class="tv-new-dest" id="tv-new-dest" onclick="travelOpenPicker()" data-i18n="travel.newDest" hidden>Pick a new destination</button>
+        </div>
+
+        <div class="tv-picker" id="tv-picker">
+            <h3 class="tv-picker-title" data-i18n="travel.pickTitle">Pick your destination</h3>
+            <input type="text" id="tv-search" class="tv-search" data-i18n-ph="travel.searchPh" placeholder="Search a country…" oninput="travelRenderList()" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <div class="tv-list" id="tv-list"></div>
+        </div>
+    </div>
+
+    <div id="tv-confirm" class="tv-confirm-overlay">
+        <div class="tv-confirm-card">
+            <h3 id="tv-confirm-title"></h3>
+            <p id="tv-confirm-body"></p>
+            <div class="tv-confirm-actions">
+                <button type="button" class="tv-confirm-no" onclick="travelConfirmClose()" data-i18n="travel.cancel">Cancel</button>
+                <button type="button" class="tv-confirm-yes" onclick="travelConfirmYes()" data-i18n="travel.confirmGo">Change</button>
+            </div>
+        </div>
     </div>
 
     <div id="share-modal" class="modal-overlay" style="display:none; z-index: 10000;">
